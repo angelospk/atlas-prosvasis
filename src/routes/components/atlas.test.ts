@@ -595,7 +595,7 @@ describe('server render (weekly layer)', () => {
 	});
 	it('PrefectureChoropleth draws the 51 paths once, a legend without per-class counts and the credits', () => {
 		const html = render(PrefectureChoropleth, { props: { data, boundaries, selection: sel, onSelect: noop } }).body;
-		expect(html).toContain('Σημεία με ραντεβού ανά 100.000 κατοίκους: Καρδιολόγος');
+		expect(html).toContain('Σημεία ανά 100.000 κατοίκους: Καρδιολόγος');
 		expect(html).toContain('όλοι οι φορείς');
 		expect((html.match(/<path /g) ?? []).length).toBe(51);
 		expect(html).not.toContain('μεγέθυνση');
@@ -613,7 +613,7 @@ describe('server render (weekly layer)', () => {
 	});
 	it('PrefectureChoropleth without a specialty maps how many specialties each prefecture has, in fixed classes', () => {
 		const html = render(PrefectureChoropleth, { props: { data, boundaries, selection: { ...sel, specialtyId: null }, onSelect: noop } }).body;
-		expect(html).toContain('Ειδικότητες με ραντεβού σε κάθε νομό');
+		expect(html).toContain('Ειδικότητες με σημείο σε κάθε νομό');
 		expect(html).toContain(`από ${data.specialties.length} ειδικότητες`);
 		expect((html.match(/<path /g) ?? []).length).toBe(51);
 		for (const label of ['0 έως 5', '6 έως 10', '11 έως 20', '21 έως 30', '31 και πάνω']) expect(html).toContain(label);
@@ -1335,7 +1335,7 @@ describe('declared clinic, no e-booking (phase 2)', () => {
 	});
 	it('the gap headline splits «no structure» from «declared, no e-booking»', () => {
 		const t = insights(lefkada).find((i) => i.id === 'gap-44' || (i.id === 'gap-worst' && i.text.startsWith('Ψυχίατρος')))!.text;
-		expect(t).toMatch(/^Ψυχίατρος: σε \d+ από τους 51 νομούς δεν βρήκαμε κανένα δημόσιο ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού· σε άλλον έναν υπάρχει δηλωμένο ιατρείο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού τον τελευταίο μήνα\./);
+		expect(t).toMatch(/^Ψυχίατρος: σε \d+ από τους 51 νομούς δεν βρήκαμε κανένα δημόσιο ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού· σε άλλον έναν υπάρχει δηλωμένο ιατρείο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού τις τελευταίες 28 ημέρες\./);
 		// Without declared clinics the old sentence stays.
 		expect(insights(data).find((i) => i.id === 'gap-worst')!.text).not.toContain('δηλωμένο');
 	});

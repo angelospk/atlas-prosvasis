@@ -21,7 +21,7 @@
 		sumCounts,
 		titleCase
 	} from './format';
-	import { plural } from './format';
+	import { comparableSpecialties, plural } from './format';
 
 	let {
 		data,
@@ -58,6 +58,8 @@
 
 	const uid = $props.id();
 	const idx = $derived(buildIndex(data));
+	// «Χωρίς ειδικότητα» is no column of a comparison.
+	const specs = $derived(comparableSpecialties(data));
 	const flagKm = $derived(data.distanceFlagKm);
 	let matrixEl = $state<HTMLElement | null>(null);
 	let availableWidth = $state(1100);
@@ -84,7 +86,7 @@
 		return { key, count, per100k, nearestKm: near.km, earliestDate, days, v, zero, unknown, flagged: near.km != null && near.km > flagKm };
 	}
 
-	const values = $derived(data.specialties.map((spec) => data.prefectures.map((pref) => compute(idx.cellByKey.get(cellKey(pref.id, spec.id)), pref, spec))));
+	const values = $derived(specs.map((spec) => data.prefectures.map((pref) => compute(idx.cellByKey.get(cellKey(pref.id, spec.id)), pref, spec))));
 	const ceiling = $derived.by(() => {
 		const xs = values.flat().map((cell) => cell.v).filter((value): value is number => value != null && value > 0).sort((a, b) => a - b);
 		return xs.length ? xs[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))] || 1 : 1;
@@ -103,13 +105,13 @@
 		return b - a;
 	};
 	const specOrder = $derived.by(() => {
-		const order = data.specialties.map((_, i) => i);
+		const order = specs.map((_, i) => i);
 		const pi = sortPref == null ? -1 : data.prefectures.findIndex((pref) => pref.id === sortPref);
-		return order.sort((a, b) => pi < 0 ? titleCase(data.specialties[a].name).localeCompare(titleCase(data.specialties[b].name), 'el') : compare(values[a][pi].v, values[b][pi].v) || titleCase(data.specialties[a].name).localeCompare(titleCase(data.specialties[b].name), 'el'));
+		return order.sort((a, b) => pi < 0 ? titleCase(specs[a].name).localeCompare(titleCase(specs[b].name), 'el') : compare(values[a][pi].v, values[b][pi].v) || titleCase(specs[a].name).localeCompare(titleCase(specs[b].name), 'el'));
 	});
 	const prefOrder = $derived.by(() => {
 		const order = data.prefectures.map((_, i) => i);
-		const si = sortSpec == null ? -1 : data.specialties.findIndex((spec) => spec.id === sortSpec);
+		const si = sortSpec == null ? -1 : specs.findIndex((spec) => spec.id === sortSpec);
 		return order.sort((a, b) => si < 0 ? data.prefectures[a].name.localeCompare(data.prefectures[b].name, 'el') : compare(values[si][a].v, values[si][b].v) || data.prefectures[a].name.localeCompare(data.prefectures[b].name, 'el'));
 	});
 	// Measured: row header ~195px, each column 24px (a 22px cell and its borders; three digits need all 22).
@@ -123,12 +125,12 @@
 	const selectedPrefIndex = $derived(data.prefectures.findIndex((pref) => pref.id === compactPrefectureId));
 	const compactRows = $derived.by(() => {
 		if (selectedPrefIndex < 0) return [] as { spec: Specialty; value: Val }[];
-		return data.specialties.map((spec, si) => ({ spec, value: values[si][selectedPrefIndex] })).sort((a, b) => compare(a.value.v, b.value.v) || titleCase(a.spec.name).localeCompare(titleCase(b.spec.name), 'el'));
+		return specs.map((spec, si) => ({ spec, value: values[si][selectedPrefIndex] })).sort((a, b) => compare(a.value.v, b.value.v) || titleCase(a.spec.name).localeCompare(titleCase(b.spec.name), 'el'));
 	});
 	const readout = $derived.by(() => {
 		if (!focusedCell) return null;
 		const cell = values[focusedCell.s]?.[focusedCell.p];
-		const spec = data.specialties[focusedCell.s];
+		const spec = specs[focusedCell.s];
 		const pref = data.prefectures[focusedCell.p];
 		return cell && spec && pref ? describe(cell, spec, pref) : null;
 	});
@@ -216,7 +218,7 @@
 		<div class="bar"><div class="h2row"><h2 id={`${uid}-matrix-title`}>Κάλυψη ανά ειδικότητα και νομό</h2><DataLinks dataset="coverage" {data} /></div><div class="metrics" role="group" aria-label="Μετρική">{#each METRICS as item (item)}<button type="button" class:on={metric === item} aria-pressed={metric === item} onclick={() => onMetric(item)}>{METRIC_LABEL[item]}</button>{/each}</div></div>
 		<p class="readout" aria-live="polite">{readout ?? 'Επίλεξε ένα κελί για τις τιμές. Σκούρο σημαίνει μεγαλύτερη τιμή.'}</p>
 		{#if pageCount > 1}<div class="pagination"><button type="button" disabled={prefPage === 0} onclick={() => (prefPage = Math.max(0, prefPage - 1))}>Προηγούμενοι νομοί</button><span>Νομοί {pageStart} έως {pageEnd} από {prefOrder.length}</span><button type="button" disabled={prefPage >= pageCount - 1} onclick={() => (prefPage = Math.min(pageCount - 1, prefPage + 1))}>Επόμενοι νομοί</button></div>{/if}
-		<div class="scroll"><table><thead><tr><th class="corner"><button type="button" class="hbtn" onclick={() => { sortPref = null; sortSpec = null; }}>Ειδικότητα ↓ · Νομός →</button></th>{#each currentPrefOrder as pi (data.prefectures[pi].id)}{@const pref = data.prefectures[pi]}<th class="col" class:on={sortPref === pref.id}><button type="button" class="hbtn vert" onclick={() => (sortPref = sortPref === pref.id ? null : pref.id)} title={`Ταξινόμηση ειδικοτήτων κατά ${prefLabel(pref)}`}><span>{pref.name}</span></button></th>{/each}</tr></thead><tbody>{#each specOrder as si (data.specialties[si].id)}{@const spec = data.specialties[si]}<tr><th class="row" class:on={sortSpec === spec.id}><button type="button" class="hbtn" onclick={() => (sortSpec = sortSpec === spec.id ? null : spec.id)}>{titleCase(spec.name)}</button></th>{#each currentPrefOrder as pi (data.prefectures[pi].id)}{@const cell = values[si][pi]}{@const t = cell.unknown || cell.zero ? 0 : tone(cell.v)}<td><button type="button" class="cell" class:zero={cell.zero && !cell.unknown} class:unknown={cell.unknown} class:flag={cell.flagged} class:has={!cell.zero && !cell.unknown} style:--t={t} style:color={t > 0 ? readableText(mixOklab('#ffffff', toneHex, t)) : undefined} aria-label={describe(cell, spec, data.prefectures[pi])} onmouseenter={() => (focusedCell = { s: si, p: pi })} onfocus={() => (focusedCell = { s: si, p: pi })} onmouseleave={() => (focusedCell = null)} onclick={() => pick(cell.key)}>{cellText(cell)}</button></td>{/each}</tr>{/each}</tbody></table></div>
+		<div class="scroll"><table><thead><tr><th class="corner"><button type="button" class="hbtn" onclick={() => { sortPref = null; sortSpec = null; }}>Ειδικότητα ↓ · Νομός →</button></th>{#each currentPrefOrder as pi (data.prefectures[pi].id)}{@const pref = data.prefectures[pi]}<th class="col" class:on={sortPref === pref.id}><button type="button" class="hbtn vert" onclick={() => (sortPref = sortPref === pref.id ? null : pref.id)} title={`Ταξινόμηση ειδικοτήτων κατά ${prefLabel(pref)}`}><span>{pref.name}</span></button></th>{/each}</tr></thead><tbody>{#each specOrder as si (specs[si].id)}{@const spec = specs[si]}<tr><th class="row" class:on={sortSpec === spec.id}><button type="button" class="hbtn" onclick={() => (sortSpec = sortSpec === spec.id ? null : spec.id)}>{titleCase(spec.name)}</button></th>{#each currentPrefOrder as pi (data.prefectures[pi].id)}{@const cell = values[si][pi]}{@const t = cell.unknown || cell.zero ? 0 : tone(cell.v)}<td><button type="button" class="cell" class:zero={cell.zero && !cell.unknown} class:unknown={cell.unknown} class:flag={cell.flagged} class:has={!cell.zero && !cell.unknown} style:--t={t} style:color={t > 0 ? readableText(mixOklab('#ffffff', toneHex, t)) : undefined} aria-label={describe(cell, spec, data.prefectures[pi])} onmouseenter={() => (focusedCell = { s: si, p: pi })} onfocus={() => (focusedCell = { s: si, p: pi })} onmouseleave={() => (focusedCell = null)} onclick={() => pick(cell.key)}>{cellText(cell)}</button></td>{/each}</tr>{/each}</tbody></table></div>
 		<div class="legend"><span><i class="sw zero"></i>0, δεν καταγράφηκε πάροχος</span><span><i class="sw hatch"></i>χωρίς μέτρηση</span>{#if metric === 'nearestKm'}<span><i class="sw flagsw"></i>πάνω από {flagKm} χλμ από την έδρα</span>{/if}{#if metric === 'earliestDate'}<span>Οι ημέρες μετρούν από τη σάρωση.</span>{/if}</div>
 	</section>
 {/if}

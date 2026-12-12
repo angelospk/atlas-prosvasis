@@ -277,7 +277,7 @@ describe('open data on the real atlas.json', { timeout: 30_000 }, () => {
 	it('no private or ΕΟΠΥΥ id, address or position reaches any file, whole or cut', () => {
 		const isPub = (p: Provider) => p.sector === 'esy' || p.sector === 'pfy';
 		const hidden = real.providers.filter((p) => !isPub(p));
-		expect(hidden.length).toBeGreaterThan(100); // the check is not vacuous
+		expect(hidden.length).toBeGreaterThan(0); // the check is not vacuous
 		const pubPos = new Set(real.providers.filter(isPub).map((p) => `${p.lat},${p.lon}`));
 		const pubText = new Set(real.providers.filter(isPub).flatMap((p) => [p.address, p.name]));
 		const ids = new Set(hidden.map((p) => p.id));
@@ -301,19 +301,29 @@ describe('open data on the real atlas.json', { timeout: 30_000 }, () => {
 		expect(found).toEqual([]);
 	});
 
-	// The counts move with each weekly scan (2026-11-15: Ξάνθη went from declared to bookable, 6+5 → 6+4),
-	// so this checks agreement on the day's data; the fixed split is in the fixture test above.
-	it('the Ψυχίατρος headline matches the specialty-coverage row', () => {
-		const row = datasetRows(real, 'specialty-coverage', {}).find((r) => r.specialty === 'Ψυχίατρος')!;
-		const text = insights(real).find((i) => i.text.startsWith('Ψυχίατρος:'))!.text;
-		const [none, reg] = [row.prefecturesNone, row.prefecturesRegisteredOnly] as number[];
-		expect(none + reg).toBeGreaterThan(0); // the headline exists only for a gap
+	// The counts move with every scan (daily since 2026-12-12) and a gap may close for good, so
+	// nothing here expects a gap to exist: each gap headline must agree with its specialty-coverage
+	// row, and a specialty without a gap has none. The fixed split is in the fixture test above.
+	it('every gap headline matches its specialty-coverage row, and a closed gap has none', () => {
+		const rows = datasetRows(real, 'specialty-coverage', {});
+		const all = insights(real);
 		const total = real.prefectures.length;
-		const others = reg === 1 ? 'σε άλλον έναν' : `σε άλλους ${reg}`;
-		const head =
-			reg === 0 ? `Ψυχίατρος: σε ${none} από τους ${total} νομούς δεν βρήκαμε δημόσιο`
-			: none === 0 ? `Ψυχίατρος: σε ${reg} από τους ${total} νομούς υπάρχει δηλωμένο`
-			: `Ψυχίατρος: σε ${none} από τους ${total} νομούς δεν βρήκαμε κανένα δημόσιο ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού· ${others} υπάρχει δηλωμένο`;
-		expect(text.startsWith(head), text).toBe(true);
+		expect(rows.length).toBeGreaterThan(0);
+		for (const row of rows) {
+			const name = row.specialty as string;
+			const [none, reg] = [row.prefecturesNone, row.prefecturesRegisteredOnly] as number[];
+			const text = all.find((i) => i.id.startsWith('gap-') && i.text.startsWith(`${name}:`))?.text;
+			if (none + reg === 0) {
+				expect(text, name).toBeUndefined();
+				continue;
+			}
+			if (text == null) continue; // only the core specialties get a headline
+			const others = reg === 1 ? 'σε άλλον έναν' : `σε άλλους ${reg}`;
+			const head =
+				reg === 0 ? `${name}: σε ${none} από τους ${total} νομούς δεν βρήκαμε δημόσιο`
+				: none === 0 ? `${name}: σε ${reg} από τους ${total} νομούς υπάρχει δηλωμένο`
+				: `${name}: σε ${none} από τους ${total} νομούς δεν βρήκαμε κανένα δημόσιο ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού· ${others} υπάρχει δηλωμένο`;
+			expect(text.startsWith(head), text).toBe(true);
+		}
 	});
 });

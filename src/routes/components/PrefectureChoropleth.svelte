@@ -14,6 +14,7 @@
 	import {
 		boxOf,
 		buildIndex,
+		comparableSpecialties,
 		COUNT_CLASS_LABEL,
 		countClass,
 		daysFromScan,
@@ -36,6 +37,7 @@
 		sectorsLabel,
 		specialtiesCovered,
 		titleCase,
+		WINDOW_TEXT,
 		type Box,
 		type Ring,
 		type Row
@@ -112,7 +114,8 @@
 	const idx = $derived(buildIndex(data));
 	const spec = $derived(selection.specialtyId == null ? null : (idx.specById.get(selection.specialtyId) ?? null));
 	const rateMode = $derived(spec != null);
-	const specTotal = $derived(data.specialties.length);
+	// «Χωρίς ειδικότητα» is never one of the N compared.
+	const specTotal = $derived(comparableSpecialties(data).length);
 	const waitMode = $derived(metric !== 'coverage');
 	const waits = $derived(spec ? prefectureWaits(data, selection) : new Map<number, WaitStats>());
 	const WAIT_FILL = { ...WAIT_COLORS } as Record<Cls, string>;
@@ -166,8 +169,8 @@
 		}
 		return { counts, unknown };
 	});
-	const title = $derived(waitMode ? `${metric === 'first' ? 'Πρώτο διαθέσιμο ραντεβού' : 'Μέσος χρόνος έως το πρώτο διαθέσιμο'}${spec ? ': ' + titleCase(spec.name) : ''}` : rateMode && spec ? `Σημεία με ραντεβού ανά 100.000 κατοίκους: ${titleCase(spec.name)}` : 'Ειδικότητες με ραντεβού σε κάθε νομό');
-	const subtitle = $derived(waitMode ? (spec ? 'Ημέρες από τη σάρωση · ' + sectorsLabel(selection.sectors) : 'Επίλεξε ειδικότητα για να συγκρίνεις αναμονές') : rateMode ? sectorsLabel(selection.sectors) : `από ${specTotal} ειδικότητες · ${sectorsLabel(selection.sectors)}`);
+	const title = $derived(waitMode ? `${metric === 'first' ? 'Πρώτο διαθέσιμο ραντεβού' : 'Μέσος χρόνος έως το πρώτο διαθέσιμο'}${spec ? ': ' + titleCase(spec.name) : ''}` : rateMode && spec ? `Σημεία ανά 100.000 κατοίκους: ${titleCase(spec.name)}` : 'Ειδικότητες με σημείο σε κάθε νομό');
+	const subtitle = $derived(waitMode ? (spec ? 'Ημέρες από την τελευταία σάρωση · ' + sectorsLabel(selection.sectors) : 'Επίλεξε ειδικότητα για να συγκρίνεις αναμονές') : rateMode ? `Σημεία που την πρόσφεραν ${WINDOW_TEXT} · ${sectorsLabel(selection.sectors)}` : `${WINDOW_TEXT}, από ${specTotal} ειδικότητες · ${sectorsLabel(selection.sectors)}`);
 	const scanDate = $derived(fmtDateLong(data.scan.at));
 
 	// Draw order: tones first, then the brick zeros (their outline must win), then the selection.
@@ -227,9 +230,9 @@
 		const parts = [info.name];
 		if (pref) parts.push(`${fmtInt(pref.population)} κάτοικοι`);
 		if (waitMode) parts.push(info.wait ? `${fmtStat(metric === 'first' ? info.wait.min : info.wait.mean)} ημέρες · ${info.wait.n} σημεία με ημερομηνία` : 'χωρίς ημερομηνία');
-		else if (!rateMode) parts.push(`${info.covered} από ${specTotal} ειδικότητες`);
+		else if (!rateMode) parts.push(`${info.covered} από ${specTotal} ειδικότητες ${WINDOW_TEXT}`);
 		else if (!info.row) parts.push('χωρίς μέτρηση');
-		else parts.push(info.row.count === 0 ? (info.registered ? 'δηλωμένο ιατρείο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού' : 'δεν καταγράφεται στον κατάλογο') : `${plural(info.row.count, 'σημείο', 'σημεία')}, ${fmtPer100k(info.row.per100k)} ανά 100 χιλ.`);
+		else parts.push(info.row.count === 0 ? (info.registered ? 'δηλωμένο ιατρείο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού' : 'δεν καταγράφεται στον κατάλογο') : `${plural(info.row.count, 'σημείο', 'σημεία')} ${WINDOW_TEXT}, ${fmtPer100k(info.row.per100k)} ανά 100 χιλ.`);
 		return parts.join(' · ');
 	}
 	// Hovered or focused first; otherwise the selected prefecture, so a tap on a phone (no hover)
@@ -410,7 +413,7 @@
 			<div class="tip" role="status">
 				<b>{prefLabel(idx.prefById.get(activeInfo.id))}</b>
 				<span class="muted">{rateMode && spec ? `${titleCase(spec.name)} · ` : ''}{sectorsLabel(selection.sectors)}</span>
-				{#if spec}<p class="say">{prefectureSentence(idx, activeInfo.id, spec.id, selection.sectors)}</p>{/if}
+				{#if spec}<p class="say">{prefectureSentence(idx, activeInfo.id, spec.id, selection.sectors, data.scan.at)}</p>{/if}
 				{@render figures(activeInfo)}
 			</div>
 		{/if}
@@ -461,14 +464,14 @@
    <div class="wide"><dt>{metric === 'first' ? 'Πρώτο ραντεβού' : 'Μέσος χρόνος έως το πρώτο διαθέσιμο'}</dt><dd>{info.wait ? `${fmtStat(metric === 'first' ? info.wait.min : info.wait.mean)} ημέρες` : 'Χωρίς ημερομηνία'}</dd></div>
    <div class="wide"><dt>Σημεία με ημερομηνία / καταγεγραμμένα</dt><dd>{info.wait?.n ?? 0} / {r?.count ?? 0}</dd></div>
   {:else if !rateMode}
-   <div><dt>Ειδικότητες με ραντεβού</dt><dd class="num">{info.covered} <span class="muted">από {specTotal}</span></dd></div>
+   <div><dt>Ειδικότητες, 28 ημέρες</dt><dd class="num">{info.covered} <span class="muted">από {specTotal}</span></dd></div>
 		{:else if !r}
 			<div class="wide"><dd class="muted"><span class="hatch swatch" aria-hidden="true"></span> Χωρίς μέτρηση για αυτόν τον νομό.</dd></div>
 		{:else}
-			<div><dt>Σημεία</dt><dd class="num" class:zero={r.count === 0}>{r.count === 0 ? '0' : fmtInt(r.count)}</dd></div>
+			<div><dt>Σημεία, 28 ημέρες</dt><dd class="num" class:zero={r.count === 0}>{r.count === 0 ? '0' : fmtInt(r.count)}</dd></div>
 			<div><dt>Ανά 100 χιλ.</dt><dd class="num" class:zero={r.count === 0}>{r.count === 0 ? '0' : fmtPer100k(r.per100k)}</dd></div>
 			<div>
-				<dt>Πρώτο ραντεβού (δημόσια)</dt>
+				<dt>Πρώτο ραντεβού, τελευταία σάρωση</dt>
 				<dd class="num">{#if r.earliestDate}{fmtDay(r.earliestDate)} <span class="muted">{fmtOffset(daysFromScan(r.earliestDate, data.scan.at))}</span>{:else}{EMPTY}{/if}</dd>
 			</div>
 			{#if r.count === 0}

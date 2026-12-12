@@ -28,7 +28,8 @@
 		registeredOnlyIn,
 		sortRows,
 		SECTOR_SHORT,
-		titleCase
+		titleCase,
+		WINDOW_TEXT
 	} from './format';
 
 	let {
@@ -135,7 +136,7 @@
 		// Where else to go: a few more sites after the nearest, each with its first date.
 		const nearby = cell && providers.length === 0 && nearest?.provider ? nearbySites(idx, cell.prefectureId, cell.specialtyId, selection.sectors, nearest.provider.id) : [];
 		// A declared clinic with nothing offered: said in words, never counted (phase 2).
-		const declared = pref && providers.length === 0 && registeredOnlyIn(idx, pref.id, k.specialtyId, selection.sectors).length ? prefectureSentence(idx, pref.id, k.specialtyId, selection.sectors) : null;
+		const declared = pref && providers.length === 0 && registeredOnlyIn(idx, pref.id, k.specialtyId, selection.sectors).length ? prefectureSentence(idx, pref.id, k.specialtyId, selection.sectors, data.scan.at) : null;
 		return { spec, pref, providers, groups, nearest, nearestPref, nearby, declared };
 	});
 </script>
@@ -200,7 +201,7 @@
 	<header class="list-head">
 		<div>
 			<div class="h2row"><h2 id={`${uid}-list-title`}>Κάλυψη</h2><DataLinks dataset="coverage" {data} filter={filterFor(selection)} /></div>
-			<p class="note">Φορείς: {SECTORS.map((s) => SECTOR_SHORT[s]).join(' · ')}. Αποστάσεις από την έδρα, σε ευθεία.</p>
+			<p class="note">Φορείς: {SECTORS.map((s) => SECTOR_SHORT[s]).join(' · ')}. Σημεία: {WINDOW_TEXT}. Πρώτο ραντεβού: τελευταία σάρωση. Αποστάσεις από την έδρα, σε ευθεία.</p>
 			{#if compact}<p class="note">Οι ημέρες μετρούν από τη σάρωση.</p>{/if}
 		</div>
 		{#if cell == null}<label class="mobile-sort" for={`${uid}-sort`}>Ταξινόμηση

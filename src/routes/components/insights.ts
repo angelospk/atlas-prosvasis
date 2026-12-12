@@ -4,7 +4,8 @@
 import type { AtlasData, Sector, Selection } from '$lib/atlas/types';
 import { SECTORS } from '$lib/atlas/types';
 import type { MapMetric } from '$lib/atlas/url';
-import { buildIndex, cellKey, daysFromScan, fmtInt, fmtStat, plural, prefectureState, providerDate, providersIn, specialtiesCovered, sumCounts } from './format';
+import { buildIndex, cellKey, comparableSpecialties, daysFromScan, fmtInt, fmtStat, plural, providerDate, providersIn, specialtiesCovered, WINDOW_TEXT } from './format';
+import { CORE, coreGaps } from './observatory';
 
 export interface Insight {
 	id: string;
@@ -20,16 +21,15 @@ export interface Insight {
 	link?: string;
 }
 
-/** The ids shown on the page, in order. Ids missing from a week's data are skipped. */
-export const FEATURED: readonly string[] = ['gap-worst', 'thinnest', 'concentration', 'private-share', 'longest-first', 'slowest-specialty', 'farthest'];
+/** The ids shown on the page, in order. Ids missing from a week's data are skipped. The worst gap
+ *  ('gap-worst') is the flagship of the observatory, shown there with its number, not here. */
+export const FEATURED: readonly string[] = ['thinnest', 'concentration', 'private-share', 'longest-first', 'slowest-specialty', 'farthest'];
 /** How many show before «Περισσότερα ευρήματα»; the rest, then every other gap, fold under it. */
 export const FEATURED_VISIBLE = 4;
 
 const PUBLIC: Sector[] = ['esy', 'pfy'];
-/** Specialties most people need; the gap findings look only at these. */
-const CORE = ['Παιδίατρος', 'Ψυχίατρος', 'Καρδιολόγος', 'Γενική/οικογενειακή ιατρική', 'Παθολόγος', 'Μαιευτήρας-γυναικολόγος', 'Οφθαλμίατρος', 'Ορθοπαιδικός', 'Ωτορινολαρυγγολόγος (ΩΡΛ)', 'Δερματολόγος', 'Πνευμονολόγος', 'Νευρολόγος', 'Ενδοκρινολόγος', 'Ουρολόγος'];
 
-const people = (n: number) => (n >= 1e6 ? `${fmtStat(Math.round(n / 1e5) / 10)} εκατομμύρια` : n >= 1e3 ? `${fmtInt(Math.round(n / 1e3))} χιλιάδες` : fmtInt(n));
+export const people = (n: number) => (n >= 1e6 ? `${fmtStat(Math.round(n / 1e5) / 10)} εκατομμύρια` : n >= 1e3 ? `${fmtInt(Math.round(n / 1e3))} χιλιάδες` : fmtInt(n));
 /** «για ουρολόγο», «για μαιευτήρα-γυναικολόγο»: the accusative of a doctor's title; fields («ιατρική») stay. */
 export function forSpecialty(name: string): string {
 	// Only the title is lowercased; an acronym in brackets («(ΩΡΛ)») stays as it is.
@@ -37,7 +37,8 @@ export function forSpecialty(name: string): string {
 	const [head, tail] = cut < 0 ? [name, ''] : [name.slice(0, cut), name.slice(cut)];
 	const low = head.toLocaleLowerCase('el');
 	if (low.includes('ιατρική')) return low + tail;
-	return low.replace(/(\p{L})(ος|ας)(?=$|[\s\-(])/gu, (_, c: string, end: string) => c + (end === 'ος' ? 'ο' : 'α')) + tail;
+	// The ending may carry the accent («ορθοπαιδικός» → «ορθοπαιδικό»).
+	return low.replace(/(\p{L})(ος|ός|ας|άς)(?=$|[\s\-(])/gu, (_, c: string, end: string) => c + end.slice(0, 1)) + tail;
 }
 const pct = (a: number, b: number) => `${fmtInt(Math.round((a / b) * 100))}%`;
 
@@ -45,7 +46,7 @@ const pct = (a: number, b: number) => `${fmtInt(Math.round((a / b) * 100))}%`;
 function gapText(name: string, gap: number, m: number, total: number, residents: string): string {
 	const n = gap - m;
 	if (m === 0) return `${name}: σε ${gap} από τους ${total} νομούς δεν βρήκαμε δημόσιο ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού. Εκεί ζουν ${residents} κάτοικοι.`;
-	const declaredPart = 'υπάρχει δηλωμένο ιατρείο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού τον τελευταίο μήνα';
+	const declaredPart = `υπάρχει δηλωμένο ιατρείο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού ${WINDOW_TEXT}`;
 	if (n === 0) return `${name}: σε ${m} από τους ${total} νομούς ${declaredPart}. Εκεί ζουν ${residents} κάτοικοι.`;
 	return `${name}: σε ${n} από τους ${total} νομούς δεν βρήκαμε κανένα δημόσιο ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού· ${m === 1 ? 'σε άλλον έναν' : `σε άλλους ${m}`} ${declaredPart}. Στους ${gap} αυτούς νομούς ζουν ${residents} κάτοικοι.`;
 }
@@ -55,27 +56,13 @@ export function insights(data: AtlasData): Insight[] {
 	const out: Insight[] = [];
 	const total = data.prefectures.length;
 	const core = data.specialties.filter((s) => CORE.includes(s.name));
-	const pubCount = (prefectureId: number, specialtyId: number) => {
-		const c = idx.cellByKey.get(cellKey(prefectureId, specialtyId));
-		return c ? sumCounts(c.counts, PUBLIC) : 0;
-	};
-	// A declared clinic never closes a gap; it only splits it (schema 3).
-	const declared = (prefectureId: number, specialtyId: number) => prefectureState(idx.cellByKey.get(cellKey(prefectureId, specialtyId)), PUBLIC) === 'registered';
-
 	// Gaps: per core specialty, the prefectures with no public site and the residents there.
-	const gaps = core
-		.map((s) => {
-			const missing = data.prefectures.filter((p) => pubCount(p.id, s.id) === 0);
-			const m = missing.filter((p) => declared(p.id, s.id)).length;
-			return { s, missing, m, residents: missing.reduce((n, p) => n + p.population, 0) };
-		})
-		.filter((g) => g.missing.length > 0)
-		.sort((a, b) => b.residents - a.residents || b.missing.length - a.missing.length);
+	const gaps = coreGaps(data).filter((g) => g.missing.length > 0);
 	for (const [i, g] of gaps.entries()) {
 		out.push({
-			id: i === 0 ? 'gap-worst' : `gap-${g.s.id}`,
-			text: gapText(g.s.name, g.missing.length, g.m, total, people(g.residents)),
-			selection: { mode: 'specialty', prefectureId: null, specialtyId: g.s.id, sectors: [...PUBLIC] },
+			id: i === 0 ? 'gap-worst' : `gap-${g.specialty.id}`,
+			text: gapText(g.specialty.name, g.missing.length, g.declared, total, people(g.residents)),
+			selection: { mode: 'specialty', prefectureId: null, specialtyId: g.specialty.id, sectors: [...PUBLIC] },
 			evidenceKey: null,
 			metric: 'coverage',
 			detail: 'list'
@@ -86,7 +73,7 @@ export function insights(data: AtlasData): Insight[] {
 	const covered = specialtiesCovered(data, PUBLIC);
 	const thin = [...data.prefectures].sort((a, b) => (covered.get(a.id) ?? 0) - (covered.get(b.id) ?? 0) || b.population - a.population)[0];
 	if (thin) {
-		const link = `${covered.get(thin.id) ?? 0} από τις ${data.specialties.length} ειδικότητες`;
+		const link = `${covered.get(thin.id) ?? 0} από τις ${comparableSpecialties(data).length} ειδικότητες`;
 		out.push({
 			id: 'thinnest',
 			text: `Ν. ${thin.genitive}: το δημόσιο δίνει ηλεκτρονικό ραντεβού μόνο για ${link}.`,
@@ -190,10 +177,10 @@ export function insights(data: AtlasData): Insight[] {
 	return out;
 }
 
-/** FEATURED, in order, from this week's candidates, then the remaining gaps. */
+/** FEATURED, in order, from this week's candidates, then the remaining gaps (not the flagship). */
 export function featured(data: AtlasData, ids: readonly string[] = FEATURED): Insight[] {
 	const list = insights(data);
 	const all = new Map(list.map((i) => [i.id, i]));
 	const chosen = ids.map((id) => all.get(id)).filter((i): i is Insight => i != null);
-	return [...chosen, ...list.filter((i) => i.id.startsWith('gap-') && !ids.includes(i.id))];
+	return [...chosen, ...list.filter((i) => i.id.startsWith('gap-') && i.id !== 'gap-worst' && !ids.includes(i.id))];
 }

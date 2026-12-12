@@ -3,7 +3,7 @@
 	// specialties public care (ΕΣΥ + ΠΦΥ) offers there. A slow wave of rings crosses west to east;
 	// still under reduced motion.
 	import type { AtlasData, PrefectureBoundaries } from '$lib/atlas/types';
-	import { boxOf, projectLonLat, projectRings, ringsPath, specialtiesCovered, type Box } from './format';
+	import { boxOf, comparableSpecialties, projectLonLat, projectRings, ringsPath, specialtiesCovered, type Box } from './format';
 
 	let { data, boundaries }: { data: AtlasData; boundaries: PrefectureBoundaries } = $props();
 
@@ -18,7 +18,7 @@
 		const fit = ([x, y]: [number, number]): [number, number] => [(x - box.x0) * k + PAD, (y - box.y0) * k + PAD];
 		const d = ringsPath(polys.map((poly) => poly.map((r) => ({ pts: r.pts.map(fit), area: r.area }))), 0);
 		const covered = specialtiesCovered(data, ['esy', 'pfy']);
-		const max = Math.max(1, data.specialties.length);
+		const max = Math.max(1, comparableSpecialties(data).length);
 		const points = data.prefectures.map((p) => {
 			const [x, y] = fit(projectLonLat(p.seat.lon, p.seat.lat));
 			return { id: p.id, x, y, r: 1.8 + ((covered.get(p.id) ?? 0) / max) * 5, delay: ((x - PAD) / (W - 2 * PAD)) * 5 };
