@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Κυκλάδες · Ψυχίατρος — Άτλας πρόσβασης</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --ink:#172e3b;--muted:#526773;--line:#dce5e8;
+ --green:#08725d;--amber:#865014;--soft:#fff6e8
+}
+body{margin:0;background:#edf2f4;color:var(--ink);
+ font:15px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:390px;margin:auto;background:white;}
+header,section,footer{padding:20px}
+header,.row,.heading,.legend,.dates,.status{
+ display:flex;align-items:center;justify-content:space-between}
+header{height:58px;border-bottom:1px solid var(--line);
+ font-weight:750;letter-spacing:-.3px}
+.brand{display:flex;align-items:center;gap:8px}
+svg{display:block;flex-shrink:0}
+small,.meta,footer{font-size:13px;color:var(--muted)}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:-.8px;line-height:1.25}
+h2{font-size:18px;letter-spacing:-.4px;line-height:1.3}
+section+section{border-top:1px solid var(--line)}
+.intro{padding-top:24px}
+.answer{background:var(--soft);border-radius:14px;
+ padding:16px;margin-top:16px;color:#633e13}
+.status{justify-content:flex-start;gap:7px;
+ font-size:13px;font-weight:650;color:var(--amber)}
+.answer p{font-size:21px;font-weight:720;line-height:1.28;
+ letter-spacing:-.5px;margin:9px 0}
+.answer small{color:#75552d}
+.heading{gap:8px}
+.tag{font-size:12px;color:var(--muted);background:#eff3f5;
+ padding:3px 8px;border-radius:6px}
+.meta{margin-top:5px}
+.strip{display:grid;grid-template-columns:repeat(28,1fr);
+ gap:3px;margin-top:17px}
+.strip i,.key{height:30px;border-radius:3px;background:#edf1f3;
+ border:1px solid #dce4e8}
+.strip .yes,.key.yes{background:var(--green);border-color:var(--green)}
+.strip .no,.key.no{background:#e8bc78;border-color:#d6a454}
+.strip i:last-child{outline:2px solid #714614;outline-offset:1px}
+.dates{margin-top:6px;color:var(--muted);font-size:12px;
+ font-variant-numeric:tabular-nums}
+.dates b{color:var(--ink)}
+.legend{margin-top:13px;font-size:12px;color:var(--muted);gap:6px}
+.legend span{display:flex;align-items:center;gap:5px}
+.key{display:inline-block;width:10px;height:12px}
+.unit{padding-top:15px}
+.unit+.unit{border-top:1px solid var(--line);margin-top:15px}
+.row{gap:10px}
+.row strong{font-size:16px;letter-spacing:-.2px}
+.unavailable{font-size:13px;color:var(--amber);
+ font-weight:650;white-space:nowrap}
+.unit p{font-size:14px;margin:3px 0;color:var(--muted)}
+.unit small{display:block;margin-top:5px}
+.options{background:#f7faf9}
+.options h2{display:flex;gap:7px;align-items:center}
+table{width:100%;border-collapse:collapse;margin-top:14px;
+ font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;color:var(--muted);
+ font-weight:550;padding:0 0 8px}
+td{padding:13px 0;border-top:1px solid #dbe5e1;
+ vertical-align:top;font-size:14px;font-weight:650}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+td:last-child{color:var(--green)}
+td small{display:block;font-weight:400;margin-top:3px}
+td:first-child{padding-right:10px}
+.earliest{font-size:11px;color:var(--green);font-weight:600}
+footer{border-top:1px solid var(--line);line-height:1.6}
+@media(max-width:350px){
+ header,section,footer{padding-left:14px;padding-right:14px}
+ .legend{flex-wrap:wrap}
+ .strip{gap:2px}
+ h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="26" height="26" viewBox="0 0 26 26" fill="none"
+   stroke="#08725d" stroke-width="1.8" aria-hidden="true">
+   <circle cx="13" cy="13" r="11"/>
+   <ellipse cx="13" cy="13" rx="5" ry="11"/>
+   <path d="M2 13h22M5 6q8 5 16 0M5 20q8-5 16 0"/>
+  </svg>
+  Άτλας πρόσβασης
+ </div>
+ <small>Δημόσια υγεία</small>
+</header>
+
+<section class="intro">
+ <h1>Κυκλάδες · Ψυχίατρος</h1>
+ <div class="answer">
+  <div class="status">
+   <svg width="17" height="17" viewBox="0 0 20 20" fill="none"
+    stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <circle cx="10" cy="10" r="8"/><path d="M6 10h8"/>
+   </svg>
+   Σημερινή σάρωση · 6 Δεκ 2026
+  </div>
+  <p>Δεν βρέθηκε δημόσιο ηλεκτρονικό ραντεβού.</p>
+  <small>Ελέγχθηκαν 2 δημόσιες μονάδες στις Κυκλάδες.</small>
+ </div>
+</section>
+
+<section>
+ <div class="heading">
+  <h2>Ιστορικό 28 ημερών</h2>
+  <span class="tag">ενδεικτικά</span>
+ </div>
+ <p class="meta">Πότε βρέθηκε ελεύθερο ραντεβού</p>
+ <div class="strip" role="img"
+  aria-label="9 Νοεμβρίου έως 6 Δεκεμβρίου. Βρέθηκε ραντεβού στις 22 Νοεμβρίου. Δεν βρέθηκε στις 29 Νοεμβρίου και στις 6 Δεκεμβρίου. Οι υπόλοιπες ημέρες δεν έχουν επιβεβαιωμένο αποτέλεσμα.">
+  <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  <i></i><i></i><i></i><i></i><i></i><i></i><i class="yes"></i>
+  <i></i><i></i><i></i><i></i><i></i><i></i><i class="no"></i>
+  <i></i><i></i><i></i><i></i><i></i><i></i><i class="no"></i>
+ </div>
+ <div class="dates">
+  <span>9 Νοε</span><span>16 Νοε</span>
+  <span>23 Νοε</span><span>30 Νοε</span><b>6 Δεκ</b>
+ </div>
+ <div class="legend">
+  <span><i class="key yes"></i>Βρέθηκε</span>
+  <span><i class="key no"></i>Κανένα</span>
+  <span><i class="key"></i>Χωρίς στοιχεία</span>
+ </div>
+</section>
+
+<section>
+ <h2>Οι 2 μονάδες στις Κυκλάδες</h2>
+ <div class="unit">
+  <div class="row">
+   <strong>Νάξος</strong>
+   <span class="unavailable">Χωρίς ραντεβού</span>
+  </div>
+  <p>Γενικό Νοσοκομείο – Κ.Υ. Νάξου</p>
+  <small>Τελευταία διαθεσιμότητα στις 22 Νοε 2026</small>
+ </div>
+ <div class="unit">
+  <div class="row">
+   <strong>Σύρος</strong>
+   <span class="unavailable">Χωρίς ραντεβού</span>
+  </div>
+  <p>Γενικό Νοσοκομείο Σύρου<br>«Βαρδάκειο και Πρώιο»</p>
+  <small>Δεν καταγράφηκε διαθεσιμότητα στις σαρώσεις.</small>
+ </div>
+</section>
+
+<section class="options">
+ <h2>
+  <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
+   stroke="#08725d" stroke-width="1.7" aria-hidden="true">
+   <path d="M18 9c0 5-8 12-8 12S2 14 2 9a8 8 0 1 1 16 0Z"/>
+   <circle cx="10" cy="9" r="2.7"/>
+  </svg>
+  Κοντινότερες επιλογές
+ </h2>
+ <p class="meta">Από την Ερμούπολη, σε ευθεία γραμμή</p>
+ <table>
+  <thead>
+   <tr><th>Δημόσια μονάδα · Αττική</th><th>Πρώτο ραντεβού</th></tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td>Ασκληπιείο Βούλας<small>114 χλμ.</small></td>
+    <td>11 Μαρ 2027</td>
+   </tr>
+   <tr>
+    <td>Τοπικό Ιατρείο Αργυρούπολης<small>116 χλμ.</small></td>
+    <td>18 Ιαν 2027</td>
+   </tr>
+   <tr>
+    <td>Κ.Υ. Αγίας Παρασκευής<small>117 χλμ.</small></td>
+    <td>26 Ιαν 2027</td>
+   </tr>
+   <tr>
+    <td>Κ.Υ. Ηλιούπολης<small>118 χλμ.</small></td>
+    <td>2 Φεβ 2027</td>
+   </tr>
+   <tr>
+    <td>Τοπικό Ιατρείο Κ. Χαλανδρίου<small>119 χλμ.</small></td>
+    <td>25 Ιαν 2027</td>
+   </tr>
+   <tr>
+    <td>Νοσοκομείο «Σωτηρία»<small>Αθήνα · 119 χλμ.</small></td>
+    <td>22 Δεκ 2026<small class="earliest">Νωρίτερο από τα 6</small></td>
+   </tr>
+  </tbody>
+ </table>
+</section>
+
+<footer>
+ Πηγή: Κατάλογος ηλεκτρονικών ραντεβού του Υπουργείου Υγείας.
+ Σάρωση 6 Δεκεμβρίου 2026.
+ Η διαθεσιμότητα μπορεί να αλλάξει.
+</footer>
+</main>
+</body>
+</html>
