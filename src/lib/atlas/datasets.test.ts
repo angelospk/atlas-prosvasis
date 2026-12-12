@@ -17,6 +17,7 @@ import {
 	type DataFilter
 } from './datasets';
 import { insights } from '../../routes/components/insights';
+import { CORE } from '../../routes/components/observatory';
 
 const cell = (prefectureId: number, specialtyId: number, esy: number, pfy: number, priv: number, reg = 0) => ({
 	prefectureId,
@@ -317,7 +318,9 @@ describe('open data on the real atlas.json', { timeout: 30_000 }, () => {
 				expect(text, name).toBeUndefined();
 				continue;
 			}
-			if (text == null) continue; // only the core specialties get a headline
+			if (!CORE.includes(name)) continue; // only the core specialties get a headline
+			expect(text, `${name}: gap with no headline`).toBeDefined();
+			if (text == null) continue;
 			const others = reg === 1 ? 'σε άλλον έναν' : `σε άλλους ${reg}`;
 			const head =
 				reg === 0 ? `${name}: σε ${none} από τους ${total} νομούς δεν βρήκαμε δημόσιο`

@@ -15,7 +15,7 @@
 	import './components/atlas.css';
 	import type { AtlasReport, Metric, PrefectureBoundaries, Provider, Selection } from '$lib/atlas/types';
 	import { SECTORS } from '$lib/atlas/types';
-	import { calculateActiveSection, SECTION_IDS, SECTION_ORDER, type Section } from './components/navigation';
+	import { calculateActiveSection, listOpenKey, SECTION_IDS, SECTION_ORDER, toggledKey, type Section } from './components/navigation';
 	import { comparableSpecialties, fmtDateLong, parseKey } from './components/format';
 	import MetricSummary from './components/MetricSummary.svelte';
 	import CoverageList from './components/CoverageList.svelte';
@@ -40,6 +40,8 @@
 	let sort = $state<Metric>('count');
 	let matrixMetric = $state<Metric>('count');
 	let selectedKey = $state<string | null>(null);
+	/** true while selectedKey was set by a selection, not by a click on a list row. */
+	let autoKey = $state(false);
 	let mapMetric = $state<MapMetric>('coverage');
 	let waitSort = $state<WaitSort>({ order: 'mean', dir: 'desc' });
 	let syncingUrl = false;
@@ -68,10 +70,11 @@
 	});
 	const focusKey = (s: Selection) => s.prefectureId != null && s.specialtyId != null ? `${s.prefectureId}:${s.specialtyId}` : null;
 	// A prefecture and a specialty: the answer panel says it all. The summary beside the map and the
-	// list's one opened row said the same again, so they give way: the list shows the prefecture.
+	// list's row would say the same again, so they give way: the list shows the prefecture and does not
+	// open that row by itself. A click on the row still opens it (ΕΟΠΥΥ and private sites are only there).
 	const answerKey = $derived(focusKey(selection));
 	const listSelection = $derived<Selection>(answerKey ? { ...selection, sectors: [...selection.sectors], specialtyId: null } : selection);
-	const listKey = $derived(answerKey && selectedKey === answerKey ? null : selectedKey);
+	const listKey = $derived(listOpenKey(selectedKey, answerKey, autoKey));
 	const firstMatrixPrefectureId = $derived(data ? [...data.prefectures].sort((a, b) => a.name.localeCompare(b.name, 'el'))[0]?.id ?? null : null);
 	// The phone matrix follows the chosen prefecture until its own picker is used.
 	const effectiveMatrixPrefectureId = $derived(matrixPrefectureId ?? selection.prefectureId ?? firstMatrixPrefectureId);
@@ -121,6 +124,7 @@
 			const requestedKey = request.focusKey ?? null;
 			// With a prefecture and a specialty the list is that one row: it opens.
 			selectedKey = (request.mapKey !== undefined ? request.mapKey : requestedKey) ?? focusKey(candidate);
+			autoKey = true;
 			const toAnswer = request.answer || (requestedKey != null && requestedKey === focusKey(candidate));
 			if (requestedKey && !toAnswer && compact) coverageExpanded = true;
 			await tick();
@@ -211,7 +215,7 @@
 	// «Σημεία παροχής»: the sites of the current selection on the point map.
 	function showSites() { requestSelection(selection, { focusKey: null, mapKey: selectedKey, openPointMap: true }); }
 	function reset() { requestSelection({ ...DEFAULT, sectors: [...SECTORS] }, { focusKey: null, mapKey: null }); }
-	function toggleCoverage(key: string | null) { selectedKey = key != null && selectedKey !== key ? key : null; }
+	function toggleCoverage(key: string | null) { selectedKey = toggledKey(listKey, key); autoKey = false; }
 	function changeSort(next: Metric) { sort = next; coverageExpanded = false; selectedKey = null; }
 	/** Returns whether a new history entry was pushed. */
 	function syncUrl(push = false, hash?: string): boolean {
@@ -245,7 +249,7 @@
   ++requestToken;
   pendingSelection = null; updating = false;
   const state = readAtlasUrl(new URL(window.location.href), data);
-  selection = state.selection; mapMetric = state.metric; selectedKey = focusKey(selection); focusSite = null;
+  selection = state.selection; mapMetric = state.metric; selectedKey = focusKey(selection); autoKey = true; focusSite = null;
   waitSort = readWaitSort(new URL(window.location.href));
   coverageExpanded = false;
   const hash = window.location.hash.slice(1);

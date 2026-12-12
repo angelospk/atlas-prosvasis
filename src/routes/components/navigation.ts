@@ -34,3 +34,14 @@ export function calculateActiveSection(
 }
 
 export const activeSectionFromStarts = calculateActiveSection;
+
+/** The row the coverage list opens. When the selection auto-opened the row that the answer panel
+ *  already shows (`auto`), the list leaves it closed; a click on it (auto = false) still opens it. */
+export function listOpenKey(selectedKey: string | null, answerKey: string | null, auto: boolean): string | null {
+	return auto && answerKey != null && selectedKey === answerKey ? null : selectedKey;
+}
+
+/** A click on a list row: open it, or close it when it is the row now open. */
+export function toggledKey(openKey: string | null, key: string | null): string | null {
+	return key != null && openKey !== key ? key : null;
+}

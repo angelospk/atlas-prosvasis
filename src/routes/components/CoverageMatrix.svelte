@@ -21,7 +21,7 @@
 		sumCounts,
 		titleCase
 	} from './format';
-	import { comparableSpecialties, plural } from './format';
+	import { comparableSpecialties, fmtDayShort, plural, WINDOW_TEXT } from './format';
 
 	let {
 		data,
@@ -136,9 +136,9 @@
 	});
 
 	function describe(cell: Val, spec: Specialty, pref: Prefecture): string {
-		const facts = [cell.count === 0 ? 'δεν καταγράφηκε πάροχος' : `${plural(cell.count, 'σημείο', 'σημεία')} (${fmtPer100k(cell.per100k)} ανά 100 χιλ.)`];
+		const facts = [cell.count === 0 ? `δεν καταγράφηκε πάροχος ${WINDOW_TEXT}` : `${plural(cell.count, 'σημείο', 'σημεία')} ${WINDOW_TEXT} (${fmtPer100k(cell.per100k)} ανά 100 χιλ.)`];
 		facts.push(cell.nearestKm == null ? 'απόσταση άγνωστη' : `πλησιέστερος ${fmtKm(cell.nearestKm)}`);
-		if (cell.earliestDate) facts.push(`πρώτο ραντεβού ${fmtDay(cell.earliestDate)}`);
+		if (cell.earliestDate) facts.push(`πρώτο ραντεβού ${fmtDay(cell.earliestDate)} στην τελευταία σάρωση`);
 		return `${titleCase(spec.name)}, ${prefLabel(pref)}: ${facts.join(' · ')}`;
 	}
 	function scaleLabel(value: number): string {
@@ -173,6 +173,8 @@
 		return '';
 	}
 	const pick = (key: string) => onSelect(key);
+	// Counts: the 28 days. Dates and waits: the latest scan.
+	const period = $derived(`Σημεία: ${WINDOW_TEXT}. Ραντεβού και αναμονή: τελευταία σάρωση (${fmtDayShort(data.scan.at)}).`);
 
 	// The desktop matrix mounts only after `compact` turns false, so observe it whenever it
 	// appears rather than once at mount.
@@ -192,6 +194,7 @@
 {#if compact}
 	<section class="compact-matrix" aria-labelledby={`${uid}-compact-title`}>
 		<h2 id={`${uid}-compact-title`}>Κάλυψη ανά νομό</h2>
+		<p class="period">{period}</p>
 		<div class="compact-controls">
 			<label for={`${uid}-matrix-pref`}>Νομός
 				<select id={`${uid}-matrix-pref`} value={compactPrefectureId ?? ''} onchange={(event) => onPrefectureChange(Number((event.currentTarget as HTMLSelectElement).value))}>
@@ -216,6 +219,7 @@
 {:else}
 	<section class="matrix" bind:this={matrixEl} style:--tone-ink={darkIsWorse ? 'var(--ink)' : 'var(--accent-d)'} aria-labelledby={`${uid}-matrix-title`}>
 		<div class="bar"><div class="h2row"><h2 id={`${uid}-matrix-title`}>Κάλυψη ανά ειδικότητα και νομό</h2><DataLinks dataset="coverage" {data} /></div><div class="metrics" role="group" aria-label="Μετρική">{#each METRICS as item (item)}<button type="button" class:on={metric === item} aria-pressed={metric === item} onclick={() => onMetric(item)}>{METRIC_LABEL[item]}</button>{/each}</div></div>
+		<p class="period">{period}</p>
 		<p class="readout" aria-live="polite">{readout ?? 'Επίλεξε ένα κελί για τις τιμές. Σκούρο σημαίνει μεγαλύτερη τιμή.'}</p>
 		{#if pageCount > 1}<div class="pagination"><button type="button" disabled={prefPage === 0} onclick={() => (prefPage = Math.max(0, prefPage - 1))}>Προηγούμενοι νομοί</button><span>Νομοί {pageStart} έως {pageEnd} από {prefOrder.length}</span><button type="button" disabled={prefPage >= pageCount - 1} onclick={() => (prefPage = Math.min(pageCount - 1, prefPage + 1))}>Επόμενοι νομοί</button></div>{/if}
 		<div class="scroll"><table><thead><tr><th class="corner"><button type="button" class="hbtn" onclick={() => { sortPref = null; sortSpec = null; }}>Ειδικότητα ↓ · Νομός →</button></th>{#each currentPrefOrder as pi (data.prefectures[pi].id)}{@const pref = data.prefectures[pi]}<th class="col" class:on={sortPref === pref.id}><button type="button" class="hbtn vert" onclick={() => (sortPref = sortPref === pref.id ? null : pref.id)} title={`Ταξινόμηση ειδικοτήτων κατά ${prefLabel(pref)}`}><span>{pref.name}</span></button></th>{/each}</tr></thead><tbody>{#each specOrder as si (specs[si].id)}{@const spec = specs[si]}<tr><th class="row" class:on={sortSpec === spec.id}><button type="button" class="hbtn" onclick={() => (sortSpec = sortSpec === spec.id ? null : spec.id)}>{titleCase(spec.name)}</button></th>{#each currentPrefOrder as pi (data.prefectures[pi].id)}{@const cell = values[si][pi]}{@const t = cell.unknown || cell.zero ? 0 : tone(cell.v)}<td><button type="button" class="cell" class:zero={cell.zero && !cell.unknown} class:unknown={cell.unknown} class:flag={cell.flagged} class:has={!cell.zero && !cell.unknown} style:--t={t} style:color={t > 0 ? readableText(mixOklab('#ffffff', toneHex, t)) : undefined} aria-label={describe(cell, spec, data.prefectures[pi])} onmouseenter={() => (focusedCell = { s: si, p: pi })} onfocus={() => (focusedCell = { s: si, p: pi })} onmouseleave={() => (focusedCell = null)} onclick={() => pick(cell.key)}>{cellText(cell)}</button></td>{/each}</tr>{/each}</tbody></table></div>
@@ -243,6 +247,7 @@
 	.metrics button:last-child { border-right: 0; }
 	.metrics button.on { background: var(--ink); color: var(--paper); }
 	.readout { margin: 0; color: var(--ink-2); font-size: 0.86rem; }
+	.period { margin: 0; color: var(--ink-3); font-size: 0.8rem; }
 	.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--ink-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 	.pagination button:disabled { opacity: 0.45; cursor: default; }
 	.scroll { max-width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }

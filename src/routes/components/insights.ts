@@ -4,7 +4,7 @@
 import type { AtlasData, Sector, Selection } from '$lib/atlas/types';
 import { SECTORS } from '$lib/atlas/types';
 import type { MapMetric } from '$lib/atlas/url';
-import { buildIndex, cellKey, comparableSpecialties, daysFromScan, fmtInt, fmtStat, plural, providerDate, providersIn, specialtiesCovered, WINDOW_TEXT } from './format';
+import { buildIndex, cellKey, comparableSpecialties, comparableSites, daysFromScan, fmtInt, fmtStat, plural, providerDate, providersIn, specialtiesCovered, WINDOW_TEXT } from './format';
 import { CORE, coreGaps } from './observatory';
 
 export interface Insight {
@@ -76,7 +76,7 @@ export function insights(data: AtlasData): Insight[] {
 		const link = `${covered.get(thin.id) ?? 0} από τις ${comparableSpecialties(data).length} ειδικότητες`;
 		out.push({
 			id: 'thinnest',
-			text: `Ν. ${thin.genitive}: το δημόσιο δίνει ηλεκτρονικό ραντεβού μόνο για ${link}.`,
+			text: `Ν. ${thin.genitive}: ${WINDOW_TEXT} το δημόσιο είχε ηλεκτρονικό ραντεβού μόνο για ${link}.`,
 			link,
 			selection: { mode: 'place', prefectureId: thin.id, specialtyId: null, sectors: [...PUBLIC] },
 			evidenceKey: null,
@@ -85,16 +85,18 @@ export function insights(data: AtlasData): Insight[] {
 		});
 	}
 
+	// Sites that offered a comparable specialty in the 28 days: the basis of both shares below.
+	const offering = comparableSites(data);
 	// Concentration: the share of public sites in Attica and Thessaloniki against their share of people.
 	const big = data.prefectures.filter((p) => p.name === 'Αττική' || p.name === 'Θεσσαλονίκη');
-	const pubSites = data.providers.filter((p) => PUBLIC.includes(p.sector) && p.prefectureId != null);
+	const pubSites = offering.filter((p) => PUBLIC.includes(p.sector) && p.prefectureId != null);
 	if (big.length === 2 && pubSites.length > 0) {
 		const ids = new Set(big.map((p) => p.id));
 		const sites = pubSites.filter((p) => ids.has(p.prefectureId!)).length;
 		const residents = big.reduce((n, p) => n + p.population, 0);
 		out.push({
 			id: 'concentration',
-			text: `Αττική και Θεσσαλονίκη έχουν το ${pct(residents, idx.population)} των κατοίκων και το ${pct(sites, pubSites.length)} των δημόσιων δομών με ηλεκτρονικό ραντεβού.`,
+			text: `Αττική και Θεσσαλονίκη έχουν το ${pct(residents, idx.population)} των κατοίκων και το ${pct(sites, pubSites.length)} των δημόσιων δομών με ηλεκτρονικό ραντεβού ${WINDOW_TEXT}.`,
 			selection: { mode: 'place', prefectureId: null, specialtyId: null, sectors: [...PUBLIC] },
 			evidenceKey: null,
 			metric: 'coverage',
@@ -103,12 +105,12 @@ export function insights(data: AtlasData): Insight[] {
 	}
 
 	// Private share of every bookable site.
-	const sites = data.providers.length;
-	const priv = data.providers.filter((p) => p.sector === 'private' || p.sector === 'eopyy').length;
+	const sites = offering.length;
+	const priv = offering.filter((p) => p.sector === 'private' || p.sector === 'eopyy').length;
 	if (sites > 0) {
 		out.push({
 			id: 'private-share',
-			text: `${pct(priv, sites)} των σημείων με ηλεκτρονικό ραντεβού είναι ιδιώτες ή συμβεβλημένοι με τον ΕΟΠΥΥ και ${pct(sites - priv, sites)} δημόσιες δομές. Ένα νοσοκομείο ή κέντρο υγείας μετράει ως ένα σημείο, όσους ιατρούς κι αν έχει, οπότε το ποσοστό μετράει σημεία, όχι ιατρούς ή δυναμικότητα.`,
+			text: `${pct(priv, sites)} των σημείων με ηλεκτρονικό ραντεβού ${WINDOW_TEXT} είναι ιδιώτες ή συμβεβλημένοι με τον ΕΟΠΥΥ και ${pct(sites - priv, sites)} δημόσιες δομές. Ένα νοσοκομείο ή κέντρο υγείας μετράει ως ένα σημείο, όσους ιατρούς κι αν έχει, οπότε το ποσοστό μετράει σημεία, όχι ιατρούς ή δυναμικότητα.`,
 			selection: { mode: 'place', prefectureId: null, specialtyId: null, sectors: [...SECTORS] },
 			evidenceKey: null,
 			metric: 'coverage',

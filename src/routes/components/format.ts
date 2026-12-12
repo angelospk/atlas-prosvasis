@@ -357,10 +357,19 @@ export function prefectureSentence(idx: AtlasIndex, prefectureId: number, specia
 	return `${head}: δεν βρήκαμε ${sectors.every((s) => s === 'esy' || s === 'pfy') ? 'δημόσιο ' : ''}ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού.`;
 }
 
-/** Each site of a selection once (whatever its specialties): the unit of «μοναδικά σημεία». */
+/** Sites that offered at least one comparable specialty in the 28 days: the basis of every
+ *  site total. A site with only «Χωρίς ειδικότητα» or only a declared clinic is not counted. */
+export function comparableSites(data: AtlasData): Provider[] {
+	const counted = new Set(comparableSpecialties(data).map((s) => s.id));
+	return data.providers.filter((p) => offeredIds(p).some((id) => counted.has(id)));
+}
+
+/** Each site of a selection once (whatever its specialties): the unit of «μοναδικά σημεία».
+ *  Without a specialty, only sites with a comparable one (comparableSites). */
 export function uniqueSites(data: AtlasData, selection: Selection): Provider[] {
 	const { prefectureId, specialtyId, sectors } = selection;
-	return data.providers.filter((p) => sectors.includes(p.sector) && (prefectureId == null || p.prefectureId === prefectureId) && (specialtyId == null || offeredIds(p).includes(specialtyId)));
+	const pool = specialtyId == null ? comparableSites(data) : data.providers.filter((p) => offeredIds(p).includes(specialtyId));
+	return pool.filter((p) => sectors.includes(p.sector) && (prefectureId == null || p.prefectureId === prefectureId));
 }
 
 /** Providers located in a prefecture offering a specialty, restricted to `sectors`. */

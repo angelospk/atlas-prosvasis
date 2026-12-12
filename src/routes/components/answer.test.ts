@@ -10,7 +10,8 @@ import fixture from '$lib/atlas/fixture.json';
 import { answerFor, answerSectors } from './answer';
 import { coreGaps, flagshipGap, gapBars, niceAxis, waitPairs } from './observatory';
 import { forSpecialty, insights } from './insights';
-import { buildIndex, comparableSpecialties, deriveRows, isNoSpecialty, prefectureSentence, specialtiesCovered, waitRows } from './format';
+import { buildIndex, comparableSpecialties, deriveRows, isNoSpecialty, prefectureSentence, specialtiesCovered, uniqueSites, waitRows, WINDOW_TEXT } from './format';
+import { listOpenKey, toggledKey } from './navigation';
 import AnswerPanel from './AnswerPanel.svelte';
 import Observatory from './Observatory.svelte';
 import MetricSummary from './MetricSummary.svelte';
@@ -206,5 +207,61 @@ describe('observatory', () => {
 	it('the key findings do not repeat the flagship gap', () => {
 		const html = render(KeyFindings, { props: { data, onMap: noop, onDetail: noop } }).body;
 		expect(html).not.toContain('id="key-gap-worst"');
+	});
+});
+
+describe('periods and scope, after review', () => {
+	const NO = 49;
+	const extra = structuredClone(data) as AtlasData;
+	extra.specialties.push({ id: NO, name: 'Χωρίς ειδικότητα' });
+	// A unit that offers only «Χωρίς ειδικότητα», and one with a declared clinic and nothing offered.
+	extra.providers.push(unit('gen', { specialtyIds: [NO] }), unit('dec', { specialtyIds: [], offeredSpecialtyIds: [], registeredSpecialtyIds: [PSY] }));
+	const all: Selection = { mode: 'place', prefectureId: null, specialtyId: null, sectors: [...SECTORS] };
+
+	it('the 28-day findings name their period', () => {
+		for (const id of ['thinnest', 'concentration', 'private-share']) {
+			const text = insights(data).find((i) => i.id === id)?.text;
+			expect(text, id).toContain(WINDOW_TEXT);
+		}
+		expect(insights(data).find((i) => i.id === 'thinnest')!.text).not.toContain('δίνει ηλεκτρονικό ραντεβού');
+	});
+	it('site totals and shares count only sites that offer a comparable specialty', () => {
+		expect(uniqueSites(extra, all)).toHaveLength(uniqueSites(data, all).length);
+		expect(uniqueSites(extra, { ...all, prefectureId: 5 })).toHaveLength(uniqueSites(data, { ...all, prefectureId: 5 }).length);
+		// Chosen, «Χωρίς ειδικότητα» still counts its own sites.
+		expect(uniqueSites(extra, { ...all, specialtyId: NO }).map((p) => p.id)).toEqual(['gen']);
+		const text = (d: AtlasData, id: string) => insights(d).find((i) => i.id === id)?.text;
+		expect(text(extra, 'concentration')).toBe(text(data, 'concentration'));
+		expect(text(extra, 'private-share')).toBe(text(data, 'private-share'));
+	});
+	it('the list does not open the answered row by itself, a click still opens it', () => {
+		expect(listOpenKey('5:44', '5:44', true)).toBeNull();
+		expect(listOpenKey('5:44', '5:44', false)).toBe('5:44');
+		expect(listOpenKey('5:16', '5:44', true)).toBe('5:16');
+		// The row looks closed, so a click opens it; a second click closes it.
+		expect(toggledKey(listOpenKey('5:44', '5:44', true), '5:44')).toBe('5:44');
+		expect(toggledKey('5:44', '5:44')).toBeNull();
+	});
+	it('no nearest option: says none located and dated in the chosen sectors', () => {
+		// Only a dated unit without a position: no option, but a unit with a date exists.
+		const unlocated = { ...structuredClone(data), providers: providers.filter((p) => p.id === 'nop' || p.prefectureId === 29) } as AtlasData;
+		const html = render(AnswerPanel, { props: { data: unlocated, selection: { mode: 'place', prefectureId: 29, specialtyId: PSY, sectors: ['esy', 'pfy'] } } }).body;
+		expect(html).not.toContain('Καμία δημόσια μονάδα στην Ελλάδα δεν έδειξε ημερομηνία');
+		expect(html).toContain('με γνωστή θέση και ημερομηνία');
+		expect(html).toContain('ΕΣΥ + ΠΦΥ');
+	});
+	it('the matrix names the 28 days and the latest scan in both layouts', () => {
+		const props = { data, sectors: [...SECTORS], metric: 'count' as const, onMetric: noop, onSelect: noop };
+		const desktop = render(CoverageMatrix, { props }).body;
+		const phone = render(CoverageMatrix, { props: { ...props, compact: true, prefectureId: 20 } }).body;
+		for (const html of [desktop, phone]) {
+			expect(html).toContain(WINDOW_TEXT);
+			expect(html).toContain('τελευταία σάρωση');
+		}
+		// Each cell's readout says the period of its count and of its date.
+		const label = desktop.match(/aria-label="([^"]*σημεί[^"]*)"/)?.[1] ?? '';
+		expect(label).toContain(WINDOW_TEXT);
+		const dated = desktop.match(/aria-label="([^"]*πρώτο ραντεβού[^"]*)"/)?.[1] ?? '';
+		expect(dated).toContain('τελευταία σάρωση');
 	});
 });
