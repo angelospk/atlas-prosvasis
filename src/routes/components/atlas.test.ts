@@ -1116,7 +1116,7 @@ describe('offered vs bookable now', () => {
 	});
 	it('methodology says what «offers» means and why a week can miss a unit', () => {
 		const html = render(MethodologyBlock, { props: { report } }).body;
-		expect(html).toContain('τελευταίες 4 εβδομαδιαίες σαρώσεις');
+		expect(html).toContain('των τελευταίων 28 ημερών');
 		expect(html).toContain('ανοιχτό πρόγραμμα');
 	});
 });
@@ -1343,7 +1343,7 @@ describe('declared clinic, no e-booking (phase 2)', () => {
 		const html = render(MethodologyBlock, { props: { report: lefkada } }).body;
 		expect(html).toContain('δηλωμένο ιατρείο');
 		expect(html).toContain('25 Οκτωβρίου 2026');
-		expect(html).toContain('3 εβδομάδες');
+		expect(html).toContain('4 εβδομάδες');
 		// We cannot tell a full calendar from no e-booking at all: say so.
 		expect(html).toContain('δεν ξέρουμε αν οι θέσεις είναι κλεισμένες');
 	});
