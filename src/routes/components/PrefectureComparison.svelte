@@ -17,10 +17,10 @@
 
 	type Line = { label: string; value: (r: Row | null) => string; score: (r: Row | null) => number | null; sub?: (r: Row | null) => string };
 	const LINES: Line[] = [
-		{ label: 'Σημεία παροχής', value: (r) => (r ? fmtInt(r.count) : EMPTY), score: (r) => r?.count ?? null },
+		{ label: 'Σημεία παροχής, 28 ημέρες', value: (r) => (r ? fmtInt(r.count) : EMPTY), score: (r) => r?.count ?? null },
 		{ label: 'Ανά 100 χιλ. κατοίκους', value: (r) => (r && r.count > 0 ? fmtPer100k(r.per100k) : EMPTY), score: (r) => (r && r.count > 0 ? r.per100k : null) },
 		{
-			label: 'Πρώτο ραντεβού',
+			label: 'Πρώτο ραντεβού, τελευταία σάρωση',
 			value: (r) => (r?.earliestDate ? fmtDay(r.earliestDate) : EMPTY),
 			sub: (r) => (r?.earliestDate ? fmtOffset(daysFromScan(r.earliestDate, data.scan.at)) : ''),
 			score: (r) => { const d = r?.earliestDate ? daysFromScan(r.earliestDate, data.scan.at) : null; return d == null ? null : -d; }

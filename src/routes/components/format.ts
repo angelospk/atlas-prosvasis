@@ -60,6 +60,23 @@ export function fold(s: string): string {
 		.replace(/ς/g, 'σ');
 }
 
+// ---------- periods and comparable specialties ----------
+
+/** A site offers a specialty when it was listed for it in a scan of the last 28 days (the
+ *  coverage basis of cells, counts and gaps). Dates and «bookable» come from the latest scan. */
+export const OFFER_WINDOW_DAYS = 28;
+/** The period every 28-day count names, so it never reads as today's availability. */
+export const WINDOW_TEXT = `τις τελευταίες ${OFFER_WINDOW_DAYS} ημέρες`;
+
+/** «Χωρίς ειδικότητα» (general appointments with no specialty): selectable, never compared. */
+export function isNoSpecialty(s: Pick<Specialty, 'name'>): boolean {
+	return fold(s.name).trim() === 'χωρισ ειδικοτητα';
+}
+/** The specialties that rankings, charts and «N από M ειδικότητες» count. */
+export function comparableSpecialties(data: Pick<AtlasData, 'specialties'>): Specialty[] {
+	return data.specialties.filter((s) => !isNoSpecialty(s));
+}
+
 // ---------- numbers ----------
 
 const intFmt = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
@@ -312,7 +329,9 @@ function atUnit(p: Provider): string {
 
 /** The prefecture card in one sentence: «Καρδιολόγος, Λευκάδα: ηλεκτρονικό ραντεβού στο Γενικό
  *  Νοσοκομείο Λευκάδας, από 2 Νοε.» Clinic names are never published: units and counts only. */
-export function prefectureSentence(idx: AtlasIndex, prefectureId: number, specialtyId: number, sectors: readonly Sector[]): string {
+export function prefectureSentence(idx: AtlasIndex, prefectureId: number, specialtyId: number, sectors: readonly Sector[], scanAt?: string): string {
+	// «Now» is the latest scan; with its date the sentence says which one.
+	const now = scanAt ? `στην τελευταία σάρωση (${fmtDayShort(scanAt)})` : 'αυτή τη στιγμή';
 	const spec = idx.specById.get(specialtyId);
 	const pref = idx.prefById.get(prefectureId);
 	const head = `${spec ? titleCase(spec.name) : ''}, ${pref?.name ?? ''}`;
@@ -329,19 +348,28 @@ export function prefectureSentence(idx: AtlasIndex, prefectureId: number, specia
 	if (sites.length === 1) {
 		const d = sites[0].lastBookable?.[String(specialtyId)];
 		const at = isPub(sites[0]) ? `${atUnit(sites[0])} ` : '';
-		return `${head}: ${at ? `υπάρχει δημόσια δομή ${at.trim()}` : 'υπάρχει 1 σημείο στον κατάλογο'}, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού αυτή τη στιγμή${d ? ` (τελευταία φορά: ${fmtDayShort(d)})` : ''}.`;
+		return `${head}: ${at ? `υπάρχει δημόσια δομή ${at.trim()}` : 'υπάρχει 1 σημείο στον κατάλογο'}, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού ${now}${d ? ` (τελευταία φορά: ${fmtDayShort(d)})` : ''}.`;
 	}
-	if (sites.length) return `${head}: υπάρχουν ${sites.length} σημεία στον κατάλογο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού σε κανένα αυτή τη στιγμή.`;
+	if (sites.length) return `${head}: υπάρχουν ${sites.length} σημεία στον κατάλογο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού σε κανένα ${now}.`;
 	const off = registeredOnlyIn(idx, prefectureId, specialtyId, sectors);
 	if (off.length === 1) return `${head}: υπάρχει δηλωμένο ιατρείο ${atUnit(off[0])}, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού.`;
 	if (off.length > 1) return `${head}: υπάρχουν δηλωμένα ιατρεία σε ${off.length} μονάδες, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού σε καμία.`;
 	return `${head}: δεν βρήκαμε ${sectors.every((s) => s === 'esy' || s === 'pfy') ? 'δημόσιο ' : ''}ιατρείο στον κατάλογο ηλεκτρονικών ραντεβού.`;
 }
 
-/** Each site of a selection once (whatever its specialties): the unit of «μοναδικά σημεία». */
+/** Sites that offered at least one comparable specialty in the 28 days: the basis of every
+ *  site total. A site with only «Χωρίς ειδικότητα» or only a declared clinic is not counted. */
+export function comparableSites(data: AtlasData): Provider[] {
+	const counted = new Set(comparableSpecialties(data).map((s) => s.id));
+	return data.providers.filter((p) => offeredIds(p).some((id) => counted.has(id)));
+}
+
+/** Each site of a selection once (whatever its specialties): the unit of «μοναδικά σημεία».
+ *  Without a specialty, only sites with a comparable one (comparableSites). */
 export function uniqueSites(data: AtlasData, selection: Selection): Provider[] {
 	const { prefectureId, specialtyId, sectors } = selection;
-	return data.providers.filter((p) => sectors.includes(p.sector) && (prefectureId == null || p.prefectureId === prefectureId) && (specialtyId == null || offeredIds(p).includes(specialtyId)));
+	const pool = specialtyId == null ? comparableSites(data) : data.providers.filter((p) => offeredIds(p).includes(specialtyId));
+	return pool.filter((p) => sectors.includes(p.sector) && (prefectureId == null || p.prefectureId === prefectureId));
 }
 
 /** Providers located in a prefecture offering a specialty, restricted to `sectors`. */
@@ -594,11 +622,13 @@ export function deriveRows(data: AtlasData, idx: AtlasIndex, selection: Selectio
 		}
 		return rows;
 	}
+	// «Χωρίς ειδικότητα» stays out of the lists and rankings, unless it is the one chosen.
+	const specs = data.specialties.filter((s) => !isNoSpecialty(s) || s.id === selection.specialtyId);
 	if (selection.prefectureId == null) {
-		return data.specialties.map((s) => nationalRow(data, idx, s, sectors));
+		return specs.map((s) => nationalRow(data, idx, s, sectors));
 	}
 	const rows: Row[] = [];
-	for (const spec of data.specialties) {
+	for (const spec of specs) {
 		const cell = idx.cellByKey.get(cellKey(selection.prefectureId, spec.id));
 		if (!cell) continue;
 		rows.push(cellRow(data, idx, cell, sectors, titleCase(spec.name), null));
@@ -717,12 +747,13 @@ export function isDefaultSelection(selection: Selection): boolean {
 	return selection.prefectureId == null && selection.specialtyId == null && isAllSectors(selection.sectors);
 }
 
-/** Specialties with at least one site in `sectors`, per prefecture id. */
+/** Comparable specialties (not «Χωρίς ειδικότητα») with at least one site in `sectors`, per prefecture id. */
 export function specialtiesCovered(data: AtlasData, sectors: readonly Sector[]): Map<number, number> {
 	const m = new Map<number, number>();
 	for (const p of data.prefectures) m.set(p.id, 0);
+	const counted = new Set(comparableSpecialties(data).map((s) => s.id));
 	for (const c of data.cells) {
-		if (sumCounts(c.counts, sectors) > 0) m.set(c.prefectureId, (m.get(c.prefectureId) ?? 0) + 1);
+		if (counted.has(c.specialtyId) && sumCounts(c.counts, sectors) > 0) m.set(c.prefectureId, (m.get(c.prefectureId) ?? 0) + 1);
 	}
 	return m;
 }
@@ -948,7 +979,7 @@ export function waitRows(data: AtlasData, idx: AtlasIndex, selection: Selection,
 		specialtyId != null && prefectureId == null
 			? data.prefectures.map((p) => ({ prefectureId: p.id, specialtyId, name: p.name }))
 			: data.specialties
-					.filter((s) => specialtyId == null || s.id === specialtyId)
+					.filter((s) => (specialtyId == null ? !isNoSpecialty(s) : s.id === specialtyId))
 					.map((s) => ({ prefectureId, specialtyId: s.id, name: s.name }));
 	const rows: WaitRow[] = [];
 	for (const p of pairs) {

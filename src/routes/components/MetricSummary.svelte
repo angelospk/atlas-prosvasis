@@ -6,7 +6,7 @@
 	// entry then selects its specialty or prefecture.
 	import type { AtlasData, AtlasReport, Selection } from '$lib/atlas/types';
 	import { SECTORS, SECTOR_LABEL } from '$lib/atlas/types';
-	import { buildIndex, daysFromScan, deriveRows, EMPTY, isAllSectors, sectorsLabel, fmtDay, fmtInt, fmtKm, fmtOffset, fmtPer100k, nearestFor, parseKey, plural, provisionalPinIds, prefLabel, providersIn, SECTOR_SHORT, titleCase, uniqueSites, type Row } from './format';
+	import { buildIndex, daysFromScan, deriveRows, EMPTY, isAllSectors, sectorsLabel, fmtDateLong, fmtDay, fmtInt, fmtKm, fmtOffset, fmtPer100k, nearestFor, parseKey, plural, provisionalPinIds, prefLabel, providersIn, SECTOR_SHORT, titleCase, uniqueSites, WINDOW_TEXT, type Row } from './format';
 
 	let {
 		data,
@@ -69,6 +69,9 @@
 	const farthestRow = $derived(rows.reduce<Row | null>((m, r) => (r.count === 0 && r.nearestKm != null && (m == null || r.nearestKm > m.nearestKm!) ? r : m), null));
 	const farthest = $derived(farthestRow?.nearestKm ?? null);
 	const farthestText = $derived(`${fmtKm(farthest)}${isProvisional(farthestRow) ? ` (${PROVISIONAL})` : ''}`);
+	// A prefecture × specialty: what the latest scan found, apart from the 28-day count.
+	const bookableNow = $derived(pref && spec ? providersIn(idx, pref.id, spec.id, selection.sectors).filter((p) => p.specialtyIds.includes(spec.id)).length : 0);
+	const scanDate = $derived(fmtDateLong(data.scan.at));
 	const population = $derived(pref ? pref.population : idx.population);
 	const per100k = $derived(population > 0 ? (total / population) * 100_000 : null);
 
@@ -129,7 +132,8 @@
 
 <section class="summary" aria-live="polite">
 	<!-- Every figure below counts only these sectors; say so, or «ο κατάλογος έχει…» reads as the whole catalogue. -->
-	{#if !isAllSectors(selection.sectors)}<p class="scope">Μόνο: {sectorsLabel(selection.sectors)}</p>{/if}
+	<!-- The counts cover the 28-day window, not today's availability: say so once, above them. -->
+	<p class="scope">{#if !isAllSectors(selection.sectors)}Μόνο: {sectorsLabel(selection.sectors)} · {/if}Σημεία που εμφανίστηκαν {WINDOW_TEXT}</p>
 	{#if selection.mode === 'specialty'}
 		{#if spec}
 			<p class="lede">
@@ -159,7 +163,8 @@
 		<p class="lede">
 			Στον <b>{prefLabel(pref)}</b>, <b>{titleCase(spec.name)}</b>:
 			{#if total > 0}
-				<b class="num">{plural(total, 'σημείο', 'σημεία')}</b> παροχής στον κατάλογο.
+				{#if bookableNow > 0}ελεύθερο ηλεκτρονικό ραντεβού σε <b class="num">{plural(bookableNow, 'σημείο', 'σημεία')}</b> στη σάρωση της {scanDate}{:else}δεν βρέθηκε ελεύθερο ηλεκτρονικό ραντεβού στη σάρωση της {scanDate}{/if}
+				· {WINDOW_TEXT}: <b class="num">{plural(total, 'σημείο', 'σημεία')}</b> παροχής στον κατάλογο.
 			{:else if cellRow?.nearestKm != null}
 				κανένα σημείο στον κατάλογο · το πλησιέστερο είναι <span class="num" class:flag={cellRow.flagged}>{fmtKm(cellRow.nearestKm)}</span> από την έδρα ({pref.seat.label}), σε ευθεία{#if provisional} ({PROVISIONAL}: λάθος θέση στον κατάλογο){/if}.
 			{:else}
@@ -170,7 +175,7 @@
 			{#if total > 0}{@render fig('sites', 'Σημεία παροχής', fmtInt(total))}{:else}<div><dt>Σημεία παροχής</dt><dd class="num">0</dd></div>{/if}
 			<div><dt>Ανά 100 χιλ. κατοίκους</dt><dd class="num">{fmtPer100k(per100k)}</dd></div>
 			<div><dt>Πλησιέστερο από την έδρα</dt><dd class="num" class:flag={cellRow?.flagged}>{cellRow?.nearestKm == null ? EMPTY : fmtKm(cellRow.nearestKm)}{#if provisional && cellRow?.nearestKm != null} <small>{PROVISIONAL}</small>{/if}</dd></div>
-			<div><dt>Πρώτο ραντεβού</dt><dd class="num">{#if cellRow?.earliestDate}{fmtDay(cellRow.earliestDate)} <small>{fmtOffset(daysFromScan(cellRow.earliestDate, data.scan.at))}</small>{:else}{EMPTY}{/if}</dd></div>
+			<div><dt>Πρώτο ραντεβού, τελευταία σάρωση</dt><dd class="num">{#if cellRow?.earliestDate}{fmtDay(cellRow.earliestDate)} <small>{fmtOffset(daysFromScan(cellRow.earliestDate, data.scan.at))}</small>{:else}{EMPTY}{/if}</dd></div>
 		</dl>
 	{:else if pref}
 		<p class="lede">
@@ -193,7 +198,7 @@
 		</dl>
 	{:else}
 		<p class="lede">
-			Σε <b>όλη την Ελλάδα</b> ο κατάλογος έχει <b class="num">{fmtInt(total)}</b> σημεία με ραντεβού
+			Σε <b>όλη την Ελλάδα</b> ο κατάλογος έχει <b class="num">{fmtInt(total)}</b> σημεία
 			σε {plural(rows.length, 'ειδικότητα', 'ειδικότητες')}.
 			{#if anyFlagged > 0}
 				Σε <button type="button" class="inline" aria-label={`${anyFlagged} ειδικότητες με έδρα πάνω από ${flagKm} χλμ`} aria-expanded={open === 'far'} aria-controls={panelId} onclick={() => toggle('far')}><b class="num">{anyFlagged}</b></button> από αυτές, κάποιος νομός έχει την πιο κοντινή πάνω από
@@ -253,6 +258,7 @@
 	}
 	.scope {
 		margin: 0 0 -0.5rem;
+		text-wrap: pretty;
 		font-size: 0.78rem;
 		font-weight: 600;
 		color: var(--accent-d);

@@ -6,7 +6,7 @@
 </script>
 
 <ul class="state-legend" aria-label="Υπόμνημα καταστάσεων">
-	<li><span class="area on" aria-hidden="true"></span><span class="pt on" aria-hidden="true"></span>ηλεκτρονικό ραντεβού</li>
+	<li><span class="area on" aria-hidden="true"></span><span class="pt on" aria-hidden="true"></span>ηλεκτρονικό ραντεβού (νομός: τις τελευταίες 28 ημέρες · σημείο: στην τελευταία σάρωση)</li>
 	<li><span class="area reg" aria-hidden="true"></span><span class="pt off" aria-hidden="true"></span>δηλωμένο ιατρείο, αλλά δεν βρήκαμε ελεύθερο ηλεκτρονικό ραντεβού</li>
 	<li><span class="area none" aria-hidden="true"></span><span class="pt blank" aria-hidden="true"></span>δεν βρήκαμε {publicOnly ? 'δημόσιο ' : ''}ιατρείο</li>
 </ul>

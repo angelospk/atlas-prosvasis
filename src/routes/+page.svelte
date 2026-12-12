@@ -9,12 +9,14 @@
 	import ShareWidget from './components/ShareWidget.svelte';
 	import HeroConstellation from './components/HeroConstellation.svelte';
 	import KeyFindings from './components/KeyFindings.svelte';
+	import AnswerPanel from './components/AnswerPanel.svelte';
+	import Observatory from './components/Observatory.svelte';
 	import type { Insight } from './components/insights';
 	import './components/atlas.css';
 	import type { AtlasReport, Metric, PrefectureBoundaries, Provider, Selection } from '$lib/atlas/types';
 	import { SECTORS } from '$lib/atlas/types';
-	import { calculateActiveSection, SECTION_IDS, SECTION_ORDER, type Section } from './components/navigation';
-	import { fmtDateLong, parseKey } from './components/format';
+	import { calculateActiveSection, listOpenKey, SECTION_IDS, SECTION_ORDER, toggledKey, type Section } from './components/navigation';
+	import { comparableSpecialties, fmtDateLong, parseKey } from './components/format';
 	import MetricSummary from './components/MetricSummary.svelte';
 	import CoverageList from './components/CoverageList.svelte';
 	import AccessMap from './components/AccessMap.svelte';
@@ -38,6 +40,8 @@
 	let sort = $state<Metric>('count');
 	let matrixMetric = $state<Metric>('count');
 	let selectedKey = $state<string | null>(null);
+	/** true while selectedKey was set by a selection, not by a click on a list row. */
+	let autoKey = $state(false);
 	let mapMetric = $state<MapMetric>('coverage');
 	let waitSort = $state<WaitSort>({ order: 'mean', dir: 'desc' });
 	let syncingUrl = false;
@@ -65,6 +69,12 @@
 		mode: s.specialtyId != null && s.prefectureId == null ? 'specialty' : 'place'
 	});
 	const focusKey = (s: Selection) => s.prefectureId != null && s.specialtyId != null ? `${s.prefectureId}:${s.specialtyId}` : null;
+	// A prefecture and a specialty: the answer panel says it all. The summary beside the map and the
+	// list's row would say the same again, so they give way: the list shows the prefecture and does not
+	// open that row by itself. A click on the row still opens it (ΕΟΠΥΥ and private sites are only there).
+	const answerKey = $derived(focusKey(selection));
+	const listSelection = $derived<Selection>(answerKey ? { ...selection, sectors: [...selection.sectors], specialtyId: null } : selection);
+	const listKey = $derived(listOpenKey(selectedKey, answerKey, autoKey));
 	const firstMatrixPrefectureId = $derived(data ? [...data.prefectures].sort((a, b) => a.name.localeCompare(b.name, 'el'))[0]?.id ?? null : null);
 	// The phone matrix follows the chosen prefecture until its own picker is used.
 	const effectiveMatrixPrefectureId = $derived(matrixPrefectureId ?? selection.prefectureId ?? firstMatrixPrefectureId);
@@ -88,10 +98,10 @@
 		mapMetric?: MapMetric;
 		/** Scroll to this section once the selection has applied. */
 		section?: Section;
-		/** Show every row of the phone list, so an opened row further down is not hidden. */
-		expandList?: boolean;
 		/** Open this list of the summary beside the map, once the selection has applied. */
 		openSummary?: 'sites';
+		/** Bring the answer panel into view (a prefecture and a specialty were chosen). */
+		answer?: boolean;
 	};
 
 	function requestSelection(next: Selection, request: SelectionRequest = {}) {
@@ -114,7 +124,9 @@
 			const requestedKey = request.focusKey ?? null;
 			// With a prefecture and a specialty the list is that one row: it opens.
 			selectedKey = (request.mapKey !== undefined ? request.mapKey : requestedKey) ?? focusKey(candidate);
-			if ((requestedKey || request.expandList) && compact) coverageExpanded = true;
+			autoKey = true;
+			const toAnswer = request.answer || (requestedKey != null && requestedKey === focusKey(candidate));
+			if (requestedKey && !toAnswer && compact) coverageExpanded = true;
 			await tick();
 			if (!alive || token !== requestToken) return;
 			updating = false;
@@ -124,6 +136,7 @@
 			if (request.openPointMap) focusPointMap();
 			else if (request.mapMetric) navigate('map', !pushed);
 			else if (request.section) navigate(request.section, !pushed);
+			else if (toAnswer) showAnswer();
 			else if (requestedKey) showRow(requestedKey);
 		})();
 	}
@@ -134,6 +147,15 @@
 		const element = document.querySelector<HTMLElement>(`.coverage-list .row[data-key="${escaped}"]`);
 		if (!element) return;
 		element.scrollIntoView({ behavior: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+		element.focus({ preventScroll: true });
+	}
+
+	function showAnswer() {
+		const element = typeof document === 'undefined' ? null : document.getElementById('atlas-answer');
+		if (!element) return;
+		scrollLockUntil = Date.now() + 1200;
+		element.scrollIntoView({ behavior: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+		if (!element.hasAttribute('tabindex')) element.setAttribute('tabindex', '-1');
 		element.focus({ preventScroll: true });
 	}
 
@@ -182,17 +204,18 @@
 		const next = parsed ? { ...selection, prefectureId: parsed.prefectureId, specialtyId: parsed.specialtyId } : selection;
 		requestSelection(next, { focusKey: null, mapKey: key, mapMetric: parsed ? 'mean' : 'coverage' });
 	}
-	// The nav pickers: both chosen → that row opens in the list (without scrolling to it). From the
-	// top of the page the view moves to the map, so the pick visibly changes something.
+	// The nav pickers: both chosen → the answer panel comes into view. Otherwise, from the top of
+	// the page the view moves to the map, so the pick visibly changes something.
 	function pickFromNav(next: Selection) {
 		const key = focusKey(withMode(next));
 		const mapTop = document.getElementById('atlas-map')?.getBoundingClientRect().top ?? 0;
-		requestSelection(next, { mapKey: key, expandList: key != null, section: mapTop > window.innerHeight * 0.6 ? 'map' : undefined });
+		if (key) requestSelection(next, { mapKey: key, answer: true });
+		else requestSelection(next, { mapKey: key, section: mapTop > window.innerHeight * 0.6 ? 'map' : undefined });
 	}
 	// «Σημεία παροχής»: the sites of the current selection on the point map.
 	function showSites() { requestSelection(selection, { focusKey: null, mapKey: selectedKey, openPointMap: true }); }
 	function reset() { requestSelection({ ...DEFAULT, sectors: [...SECTORS] }, { focusKey: null, mapKey: null }); }
-	function toggleCoverage(key: string | null) { selectedKey = key != null && selectedKey !== key ? key : null; }
+	function toggleCoverage(key: string | null) { selectedKey = toggledKey(listKey, key); autoKey = false; }
 	function changeSort(next: Metric) { sort = next; coverageExpanded = false; selectedKey = null; }
 	/** Returns whether a new history entry was pushed. */
 	function syncUrl(push = false, hash?: string): boolean {
@@ -226,9 +249,9 @@
   ++requestToken;
   pendingSelection = null; updating = false;
   const state = readAtlasUrl(new URL(window.location.href), data);
-  selection = state.selection; mapMetric = state.metric; selectedKey = focusKey(selection); focusSite = null;
+  selection = state.selection; mapMetric = state.metric; selectedKey = focusKey(selection); autoKey = true; focusSite = null;
   waitSort = readWaitSort(new URL(window.location.href));
-  coverageExpanded = selectedKey != null;
+  coverageExpanded = false;
   const hash = window.location.hash.slice(1);
   if (hash === 'atlas-details') toolsOpen = true;
   if (hash === 'atlas-method') methodOpen = true;
@@ -327,19 +350,21 @@
   <a class="skip-link" href="#atlas-map">Μετάβαση στον χάρτη</a>
   <AtlasNav {data} selection={pendingSelection ?? selection} onChange={pickFromNav} onReset={reset} {updating} {activeSection} onNavigate={navigate} onHeightChange={publishBarHeight} />
   <main class="page">
-  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{data.specialties.length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p></div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
+  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p></div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
 
 		<div class="results" aria-busy={updating}>
+			{#if answerKey}<AnswerPanel {data} {selection} onPickSpecialty={pickSpecialty} onPickPrefecture={pickPrefecture} />{/if}
+			<Observatory {data} onMap={insightOnMap} onDetail={insightDetail} />
 			<KeyFindings {data} onMap={insightOnMap} onDetail={insightDetail} />
 
 			<section id="atlas-map" class="mapblock" aria-label="Χάρτης κάλυψης">
 				<div class="choro"><PrefectureChoropleth {data} boundaries={page.boundaries} selection={selection} onSelect={togglePrefecture} metric={mapMetric} onMetric={setMetric} /><ShareWidget widget="coverage" {selection} metric={mapMetric} /></div>
-				<div class="side"><MetricSummary {data} {selection} bind:request={summaryOpen} onPickSpecialty={pickSpecialty} onPickPrefecture={pickPrefecture} onShowSites={showSites} onShowList={() => navigate('list')} /><ShareWidget widget="summary" {selection} /><PrefectureComparison {data} {selection} /><SelectionChanges report={data} {selection} /></div>
+				<div class="side">{#if !answerKey}<MetricSummary {data} {selection} bind:request={summaryOpen} onPickSpecialty={pickSpecialty} onPickPrefecture={pickPrefecture} onShowSites={showSites} onShowList={() => navigate('list')} /><ShareWidget widget="summary" {selection} />{/if}<PrefectureComparison {data} {selection} /><SelectionChanges report={data} {selection} /></div>
 			</section>
 
 			<div class="explorer">
 				<div class="pane list">
-					<CoverageList data={data} selection={selection} {sort} onSort={changeSort} {selectedKey} onSelect={toggleCoverage} {compact} expanded={coverageExpanded} onExpandedChange={(next) => (coverageExpanded = next)} onShowAll={() => pickSpecialty(null)} onSite={showSite} /><ShareWidget widget="list" {selection} />
+					<CoverageList data={data} selection={listSelection} {sort} onSort={changeSort} selectedKey={listKey} onSelect={toggleCoverage} {compact} expanded={coverageExpanded} onExpandedChange={(next) => (coverageExpanded = next)} onSite={showSite} /><ShareWidget widget="list" selection={listSelection} />
 				</div>
 				<div class="pane map">
 					<div class="point-map-controls">

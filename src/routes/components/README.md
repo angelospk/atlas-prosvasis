@@ -14,8 +14,12 @@ assembler uses:
 
 1. **AtlasNav** (sticky), then H1 + a one-sentence lede. No eyebrow, no kicker.
 2. (the pickers live in AtlasNav)
-3. **WeeklyBriefing** (four findings).
-4. **PrefectureChoropleth** with **MetricSummary** beside it (desktop) / below (phone).
+3. **AnswerPanel** (only with a prefecture and a specialty): the latest scan in one sentence, the
+   local public units, the nearest public units with a date. Then **Observatory** (the flagship
+   gap with residents and period, gap and wait charts) and **KeyFindings** (the other findings).
+4. **PrefectureChoropleth** with **MetricSummary** beside it (desktop) / below (phone). With a
+   prefecture and a specialty the AnswerPanel replaces MetricSummary, and the list shows the
+   prefecture's specialties instead of the one row.
 5. **CoverageList** (rows expand in place) with **AccessMap** beside it on desktop only. On
    phones the list only; the choropleth is the phone's map.
 6. `<details>` «Περισσότερα εργαλεία», collapsed: **CoverageMatrix** (with «Μεγάλη προβολή»),
@@ -110,6 +114,10 @@ legend, source, after `document.fonts.ready`, in Source Serif 4 / IBM Plex Sans)
 (the 51 rows; in count mode: prefecture, seat, population, specialties with a site) work in
 both modes. Credits for OpenStreetMap (ODbL) and geoBoundaries (CC BY 4.0) under the map and
 in the PNG.
+
+**Periods.** Counts of sites, specialties and gaps cover the last 28 days (`WINDOW_TEXT`);
+dates and «bookable» come from the latest scan. Every label names one of the two. «Χωρίς
+ειδικότητα» is selectable but never compared (`comparableSpecialties`).
 
 **MetricSummary** `{ data, selection }`. One sentence for the selection («Στον Ν. Έβρου: 31 από
 49 ειδικότητες με πάροχο…», the specialty version, or the national version) and a `<dl>` of
