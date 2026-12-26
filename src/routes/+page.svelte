@@ -17,7 +17,7 @@
 	import type { AtlasData, AtlasReport, HistoryProviders, Metric, PrefectureBoundaries, Provider, Selection } from '$lib/atlas/types';
 	import { SECTORS } from '$lib/atlas/types';
 	import { calculateActiveSection, listOpenKey, SECTION_IDS, SECTION_ORDER, toggledKey, type Section } from './components/navigation';
-	import { comparableSpecialties, fmtDateLong, parseKey } from './components/format';
+	import { comparableSpecialties, fmtDateLong, fmtDay, parseKey } from './components/format';
 	import MetricSummary from './components/MetricSummary.svelte';
 	import CoverageList from './components/CoverageList.svelte';
 	import AccessMap from './components/AccessMap.svelte';
@@ -86,6 +86,10 @@
 	// The phone matrix follows the chosen prefecture until its own picker is used.
 	const effectiveMatrixPrefectureId = $derived(matrixPrefectureId ?? selection.prefectureId ?? firstMatrixPrefectureId);
 	const panelData = $derived<AtlasData | null>(frozenScan ? frozenData : data);
+	// A scheduled scan after the latest complete one that failed upstream is stated on the page,
+	// never silently rendered as a day with no measurement.
+	const lastCompleteId = $derived(data ? (data.scans?.length ? data.scans[data.scans.length - 1].id : data.scan.at.slice(0, 10)) : null);
+	const missedSince = $derived(data?.historyDays?.failed?.filter((f) => lastCompleteId != null && f.id > lastCompleteId) ?? []);
 
 	async function loadFrozen(scanId: string) {
 		if (!data) return;
@@ -410,7 +414,7 @@
   <a class="skip-link" href="#atlas-map">Μετάβαση στον χάρτη</a>
   <AtlasNav {data} selection={pendingSelection ?? selection} onChange={pickFromNav} onReset={reset} {updating} {activeSection} onNavigate={navigate} onHeightChange={publishBarHeight} />
   <main class="page">
-  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p></div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
+  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p>{#if missedSince.length}<p class="missed">Αποτυχία σάρωσης: {#each missedSince as f, i (f.id)}{i ? ', ' : ''}{fmtDay(f.id)}{/each}. Ο πάροχος δεν απάντησε· η ημέρα δεν μετράει ως μέτρηση.</p>{/if}</div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
 
 		<div class="results" aria-busy={updating}>
 			{#if frozenScan}
@@ -471,6 +475,7 @@
 	.edition { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .5rem; margin:0; font-size:.82rem; color:var(--ink-3); } .edition strong { color:var(--ink); font-weight:600; } .edition span { color:var(--line-2); } .edition .scan { color:inherit; white-space:nowrap; } .edition .scan > span { margin-right:.5rem; }
 	.art { justify-self:end; width:100%; max-width:250px; }
 	.lede { margin: 0; color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
+	.missed { margin: -0.35rem 0 0; font-size: 0.8rem; color: var(--urgent); text-wrap: pretty; }
 	.results { display: grid; gap: 3rem; min-width: 0; transition: opacity 120ms ease; }
 	.frozen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 0.9rem; border: 1px solid var(--line-2); border-left: 3px solid var(--accent); border-radius: var(--r-ctl); background: var(--card); }
 	.frozen p { margin: 0; font-size: 0.86rem; color: var(--ink-2); max-width: 72ch; }
