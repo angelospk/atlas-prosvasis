@@ -4,6 +4,7 @@
 	import { onMount, tick } from 'svelte';
 	import { pushState, replaceState } from '$app/navigation';
 	import { readAtlasUrl, readWaitSort, writeAtlasUrl, writeWaitSort, type MapMetric, type WaitSort } from '$lib/atlas/url';
+	import { snapshotForScan } from '$lib/atlas/snapshot';
 	import AtlasNav from './components/AtlasNav.svelte';
 	import AtlasFooter from './components/AtlasFooter.svelte';
 	import ShareWidget from './components/ShareWidget.svelte';
@@ -13,7 +14,7 @@
 	import Observatory from './components/Observatory.svelte';
 	import type { Insight } from './components/insights';
 	import './components/atlas.css';
-	import type { AtlasReport, Metric, PrefectureBoundaries, Provider, Selection } from '$lib/atlas/types';
+	import type { AtlasData, AtlasReport, HistoryProviders, Metric, PrefectureBoundaries, Provider, Selection } from '$lib/atlas/types';
 	import { SECTORS } from '$lib/atlas/types';
 	import { calculateActiveSection, listOpenKey, SECTION_IDS, SECTION_ORDER, toggledKey, type Section } from './components/navigation';
 	import { comparableSpecialties, fmtDateLong, parseKey } from './components/format';
@@ -57,6 +58,12 @@
 	let activeSection = $state<Section>('map');
 	let barHeight = $state(0);
 	let pointHeading = $state<HTMLElement | null>(null);
+	/** A frozen scan link (?scan=YYYY-MM-DD): the answer and the 28-day strip keep showing that day. */
+	let frozenScan = $state<string | null>(null);
+	let frozenData = $state<AtlasData | null>(null);
+	let frozenLoading = $state(false);
+	let frozenToken = 0;
+	let historyCache: HistoryProviders | null = null;
 	let requestToken = 0;
 	let mounted = false;
 	let alive = true;
@@ -78,6 +85,55 @@
 	const firstMatrixPrefectureId = $derived(data ? [...data.prefectures].sort((a, b) => a.name.localeCompare(b.name, 'el'))[0]?.id ?? null : null);
 	// The phone matrix follows the chosen prefecture until its own picker is used.
 	const effectiveMatrixPrefectureId = $derived(matrixPrefectureId ?? selection.prefectureId ?? firstMatrixPrefectureId);
+	const panelData = $derived<AtlasData | null>(frozenScan ? frozenData : data);
+
+	async function loadFrozen(scanId: string) {
+		if (!data) return;
+		const token = ++frozenToken;
+		frozenLoading = true;
+		try {
+			const latestId = data.scans?.length ? data.scans[data.scans.length - 1].id : data.scan.at.slice(0, 10);
+			let snapshot: AtlasData | null = null;
+			if (scanId === latestId) snapshot = data;
+			else {
+				if (historyCache === null) {
+					const response = await fetch('/history.json');
+					historyCache = response.ok ? ((await response.json()) as HistoryProviders) : null;
+				}
+				snapshot = historyCache ? snapshotForScan(data as AtlasReport, historyCache, scanId) : null;
+			}
+			if (!alive || token !== frozenToken || frozenScan !== scanId) return;
+			if (!snapshot) {
+				// The link pointed at a scan we cannot rebuild: fall back to the latest view and clean the URL.
+				frozenScan = null;
+				frozenData = null;
+				syncUrl();
+				return;
+			}
+			frozenData = snapshot;
+		} catch {
+			if (token === frozenToken) frozenData = null;
+		} finally {
+			if (token === frozenToken) frozenLoading = false;
+		}
+	}
+	function clearFrozen() {
+		if (!frozenScan) return;
+		frozenScan = null;
+		frozenData = null;
+		frozenLoading = false;
+		++frozenToken;
+		syncUrl(true);
+	}
+	function freezeCurrentScan() {
+		if (!data) return;
+		const latestId = data.scans?.length ? data.scans[data.scans.length - 1].id : data.scan.at.slice(0, 10);
+		frozenScan = latestId;
+		frozenData = data;
+		++frozenToken;
+		frozenLoading = false;
+		syncUrl(true);
+	}
 
 	function nextFrame(): Promise<void> {
 		if (typeof requestAnimationFrame === 'undefined') return Promise.resolve();
@@ -220,7 +276,7 @@
 	/** Returns whether a new history entry was pushed. */
 	function syncUrl(push = false, hash?: string): boolean {
   if (!mounted || syncingUrl) return false;
-  const url = writeWaitSort(writeAtlasUrl(new URL(window.location.href), selection, mapMetric), waitSort);
+  const url = writeWaitSort(writeAtlasUrl(new URL(window.location.href), selection, mapMetric, frozenScan), waitSort);
   if (hash) url.hash = hash;
   if (url.href === window.location.href) return false;
   (push ? pushState : replaceState)(url, {});
@@ -249,6 +305,10 @@
   ++requestToken;
   pendingSelection = null; updating = false;
   const state = readAtlasUrl(new URL(window.location.href), data);
+  const scanChanged = state.scan !== frozenScan;
+  frozenScan = state.scan;
+  if (!frozenScan) { frozenData = null; frozenLoading = false; ++frozenToken; }
+  else if (scanChanged || !frozenData) void loadFrozen(frozenScan);
   selection = state.selection; mapMetric = state.metric; selectedKey = focusKey(selection); autoKey = true; focusSite = null;
   waitSort = readWaitSort(new URL(window.location.href));
   coverageExpanded = false;
@@ -353,7 +413,16 @@
   <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p></div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
 
 		<div class="results" aria-busy={updating}>
-			{#if answerKey}<AnswerPanel {data} {selection} onPickSpecialty={pickSpecialty} onPickPrefecture={pickPrefecture} />{/if}
+			{#if frozenScan}
+				<div class="frozen" role="status">
+					<p><strong>Παγωμένη προβολή σάρωσης {fmtDateLong(frozenScan)}.</strong> Η απάντηση και το ιστορικό 28 ημερών αφορούν εκείνη τη σάρωση· οι υπόλοιπες ενότητες δείχνουν την τελευταία σάρωση ({fmtDateLong(data.scan.at)}).</p>
+					<button type="button" onclick={clearFrozen}>Επιστροφή στην τελευταία σάρωση</button>
+				</div>
+			{/if}
+			{#if answerKey}
+				{#if panelData}<AnswerPanel data={panelData} {selection} onPickSpecialty={pickSpecialty} onPickPrefecture={pickPrefecture} historyEnd={frozenScan} frozen={frozenScan != null} onFreeze={freezeCurrentScan} />{/if}
+				{#if frozenScan && !panelData && frozenLoading}<p class="frozen-loading" role="status">Φόρτωση παγωμένης σάρωσης…</p>{/if}
+			{/if}
 			<Observatory {data} onMap={insightOnMap} onDetail={insightDetail} />
 			<KeyFindings {data} onMap={insightOnMap} onDetail={insightDetail} />
 
@@ -403,6 +472,11 @@
 	.art { justify-self:end; width:100%; max-width:250px; }
 	.lede { margin: 0; color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
 	.results { display: grid; gap: 3rem; min-width: 0; transition: opacity 120ms ease; }
+	.frozen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 0.9rem; border: 1px solid var(--line-2); border-left: 3px solid var(--accent); border-radius: var(--r-ctl); background: var(--card); }
+	.frozen p { margin: 0; font-size: 0.86rem; color: var(--ink-2); max-width: 72ch; }
+	.frozen strong { color: var(--ink); }
+	.frozen button { min-height: 40px; padding: 0 0.7rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--paper); color: var(--accent-d); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+	.frozen-loading { margin: 0; font-size: 0.86rem; color: var(--ink-2); }
 	.results[aria-busy='true'] { opacity: 0.72; }
 	.mapblock, .pair, .explorer { display: grid; gap: 1.5rem; align-items: start; min-width: 0; }
 	.point-map-panel { display: grid; gap: 0.65rem; min-width: 0; scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }

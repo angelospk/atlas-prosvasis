@@ -5,12 +5,17 @@
 	import type { AtlasData, Selection } from '$lib/atlas/types';
 	import { answerFor, type LocalUnit } from './answer';
 	import { buildIndex, daysFromScan, fmtDateLong, fmtDay, fmtDayShort, fmtKm, fmtOffset, offeredIds, plural, prefLabel, providerName, sectorsLabel, titleCase } from './format';
+	import HistoryStrip from './HistoryStrip.svelte';
+	import { selectionHistory } from './history';
 
 	let {
 		data,
 		selection,
 		onPickSpecialty = null,
-		onPickPrefecture = null
+		onPickPrefecture = null,
+		historyEnd = null,
+		frozen = false,
+		onFreeze = null
 	}: {
 		data: AtlasData;
 		selection: Selection;
@@ -18,6 +23,12 @@
 		onPickSpecialty?: ((id: number | null) => void) | null;
 		/** null: the specialty in all of Greece. */
 		onPickPrefecture?: ((id: number | null) => void) | null;
+		/** End of the 28-day strip; null = the history's asOf day. */
+		historyEnd?: string | null;
+		/** Showing a frozen scan link rather than the latest scan. */
+		frozen?: boolean;
+		/** Make this scan a permanent link (adds ?scan= to the address). */
+		onFreeze?: (() => void) | null;
 	} = $props();
 	const uid = $props.id();
 
@@ -25,6 +36,7 @@
 	const pref = $derived(selection.prefectureId == null ? null : (idx.prefById.get(selection.prefectureId) ?? null));
 	const spec = $derived(selection.specialtyId == null ? null : (idx.specById.get(selection.specialtyId) ?? null));
 	const answer = $derived(pref && spec ? answerFor(data, pref.id, spec.id, selection.sectors) : null);
+	const history = $derived(pref && spec ? selectionHistory(data, pref.id, spec.id, selection.sectors, historyEnd) : null);
 	const scanDate = $derived(fmtDateLong(data.scan.at));
 	const SHOW = 5;
 	let allUnits = $state(false);
@@ -64,6 +76,8 @@
 			</div>
 		</div>
 
+		<HistoryStrip {history} />
+
 		<div class="cols">
 			{#if answer.local.length}
 				<section class="local" aria-labelledby={`${uid}-local`}>
@@ -99,10 +113,11 @@
 			</section>
 		</div>
 
-		{#if onPickPrefecture || onPickSpecialty}
+		{#if onPickPrefecture || onPickSpecialty || (onFreeze && !frozen)}
 			<div class="actions">
 				{#if onPickPrefecture}<button type="button" onclick={() => onPickPrefecture!(null)}>{titleCase(spec.name)} σε όλη την Ελλάδα</button>{/if}
 				{#if onPickSpecialty}<button type="button" onclick={() => onPickSpecialty!(null)}>Όλες οι ειδικότητες στον {prefLabel(pref)}</button>{/if}
+				{#if onFreeze && !frozen}<button type="button" onclick={() => onFreeze!()}>Μόνιμος σύνδεσμος αυτής της σάρωσης</button>{/if}
 			</div>
 		{/if}
 	</section>

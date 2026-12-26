@@ -172,6 +172,37 @@ export interface PinIssue {
 	recurred: boolean;
 }
 
+/** A scheduled scan day that produced no data (upstream failure, guard rejection). */
+export interface FailedScan {
+	id: string;
+	reason: string;
+}
+
+/**
+ * The 28-day scan calendar, small enough to ship inside atlas.json. `scans` lists the complete
+ * scans in the window, oldest first; `cells["prefectureId:specialtyId"]` has one character per
+ * scan: '0' no public booking, '1' ΕΣΥ only, '2' ΠΦΥ only, '3' both. A missing key means '0'.
+ */
+export interface HistoryDays {
+	asOf: string;
+	windowDays: number;
+	scans: string[];
+	failed: FailedScan[];
+	cells: Record<string, string>;
+}
+
+/** Per provider and scan: [specialtyId, firstFreeDate?] for each specialty it was listed for
+ *  (bookable) in that scan. Private providers keep their anonymous public ids. This lives in
+ *  the separate lazy file static/history.json, only for a frozen-scan link. */
+export type ProviderHistoryEntry = [specialtyId: number] | [specialtyId: number, firstDate: string];
+export interface HistoryProviders {
+	asOf: string;
+	windowDays: number;
+	scans: string[];
+	failed: FailedScan[];
+	providers: Record<string, Record<string, ProviderHistoryEntry[]>>;
+}
+
 /** A template-generated headline; `selection` (partial) opens the evidence in the explorer. */
 export interface Finding {
 	id: string;
@@ -197,4 +228,6 @@ export interface AtlasReport extends AtlasData {
 	history: ScanDelta[];
 	pinIssues: PinIssue[];
 	findings: Finding[];
+	/** 28-day scan calendar with explicit failed days (schema 4+). Older data: absent. */
+	historyDays?: HistoryDays;
 }

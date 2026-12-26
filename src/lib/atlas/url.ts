@@ -1,4 +1,4 @@
-import { SECTORS, type AtlasData, type Sector, type Selection } from './types';
+import { SECTORS, type AtlasData, type AtlasReport, type Sector, type Selection } from './types';
 
 export const MAP_METRICS = ['coverage', 'first', 'mean'] as const;
 export type MapMetric = typeof MAP_METRICS[number];
@@ -16,7 +16,7 @@ export const FEEDBACK_FORM = 'https://forms.gle/fTzTAAcTSFFhzXi87';
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('el').replace(/ς/g, 'σ');
 
-export function readAtlasUrl(url: URL, data: AtlasData): { selection: Selection; metric: MapMetric } {
+export function readAtlasUrl(url: URL, data: AtlasData): { selection: Selection; metric: MapMetric; scan: string | null } {
 	// Numeric ids are canonical; a name («αιματολόγος», «Σέρρες») is accepted for hand-written links.
 	const readId = (key: string, values: { id: number; name: string }[]) => {
 		const raw = url.searchParams.get(key)?.trim();
@@ -33,14 +33,20 @@ export function readAtlasUrl(url: URL, data: AtlasData): { selection: Selection;
 	const requested = url.searchParams.get('sectors')?.split(',');
 	const sectors = SECTORS.filter((s) => requested?.includes(s));
 	const metric = url.searchParams.get('metric');
+	// A frozen scan link: only a complete scan of the public 28-day history is accepted.
+	const report = data as Partial<AtlasReport>;
+	const scans = report.historyDays?.scans ?? report.scans?.map((s) => s.id) ?? [];
+	const rawScan = url.searchParams.get('scan')?.trim();
+	const scan = rawScan && /^\d{4}-\d{2}-\d{2}$/.test(rawScan) && scans.includes(rawScan) ? rawScan : null;
 	return {
 		selection: { prefectureId, specialtyId, mode: specialtyId != null && prefectureId == null ? 'specialty' : 'place', sectors: sectors.length ? sectors : [...SECTORS] },
-		metric: MAP_METRICS.includes(metric as MapMetric) ? metric as MapMetric : 'coverage'
+		metric: MAP_METRICS.includes(metric as MapMetric) ? metric as MapMetric : 'coverage',
+		scan
 	};
 }
 
 /** Preserve unrelated query parameters; omit defaults and canonicalise sector order. */
-export function writeAtlasUrl(url: URL, selection: Selection, metric: MapMetric): URL {
+export function writeAtlasUrl(url: URL, selection: Selection, metric: MapMetric, scan: string | null = null): URL {
 	const next = new URL(url);
 	for (const [key, value] of [['prefecture', selection.prefectureId], ['specialty', selection.specialtyId]] as const) {
 		if (value == null) next.searchParams.delete(key);
@@ -51,6 +57,8 @@ export function writeAtlasUrl(url: URL, selection: Selection, metric: MapMetric)
 	else next.searchParams.set('sectors', sectors.join(','));
 	if (metric === 'coverage') next.searchParams.delete('metric');
 	else next.searchParams.set('metric', metric);
+	if (scan) next.searchParams.set('scan', scan);
+	else next.searchParams.delete('scan');
 	return next;
 }
 
