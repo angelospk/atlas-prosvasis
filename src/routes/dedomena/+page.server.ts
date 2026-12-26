@@ -6,7 +6,9 @@ import { datasetRows } from '$lib/atlas/datasets';
 export const load = async ({ fetch }) => {
 	const atlas = await fetch('/atlas.json').then((r) => (r.ok ? (r.json() as Promise<AtlasReport>) : null));
 	if (!atlas) return { atlas: null };
-	const { scan, specialties, prefectures } = atlas;
-	return { atlas: { scan, specialties, prefectures, off: datasetRows(atlas, 'no-free-booking') } };
+	const { scan, specialties, prefectures, historyDays } = atlas;
+	const lastComplete = atlas.scans?.at(-1)?.id ?? scan.at.slice(0, 10);
+	const missed = (historyDays?.failed ?? []).filter((f) => f.id > lastComplete);
+	return { atlas: { scan, specialties, prefectures, historyDays, missed, off: datasetRows(atlas, 'no-free-booking') } };
 };
 export const prerender = true;

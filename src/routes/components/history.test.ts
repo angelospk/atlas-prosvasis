@@ -6,7 +6,7 @@ import type { AtlasData, AtlasReport, HistoryDays, HistoryProviders, Prefecture,
 import { readAtlasUrl, writeAtlasUrl } from '$lib/atlas/url';
 import { snapshotForScan } from '$lib/atlas/snapshot';
 import fixture from '$lib/atlas/fixture.json';
-import { failedSentence, selectionHistory, stabilitySentence, stripLabel } from './history';
+import { failedSentence, failureReasonText, selectionHistory, stabilitySentence, stripLabel } from './history';
 import AnswerPanel from './AnswerPanel.svelte';
 import HistoryStrip from './HistoryStrip.svelte';
 
@@ -25,6 +25,13 @@ const historyDays: HistoryDays = {
 	failed: [{ id: '2026-12-26', reason: 'upstream' }],
 	cells: { [`29:${PSY}`]: '1230' }
 };
+
+describe('failure disclosures', () => {
+	it('names provider failures and completeness-guard rejections separately', () => {
+		expect(failureReasonText('upstream')).toBe('ο πάροχος δεν απάντησε');
+		expect(failureReasonText('guard')).toBe('απορρίφθηκε από τον έλεγχο πληρότητας');
+	});
+});
 
 describe('28-day history for a prefecture × specialty', () => {
 	it('marks scans found / none, failed days and days without data, and counts only complete scans', () => {

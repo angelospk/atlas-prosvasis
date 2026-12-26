@@ -56,9 +56,10 @@
 			</p>
 			{#if data}
 				<p class="meta">
-					Σάρωση <strong>{fmtDateLong(data.scan.at)}</strong> · Άδεια <a href={LICENSE.url} target="_blank" rel="noopener">{LICENSE.name}</a>: ελεύθερη
+					Τελευταίο πλήρες στιγμιότυπο <strong>{fmtDateLong(data.scan.at)}</strong> · Άδεια <a href={LICENSE.url} target="_blank" rel="noopener">{LICENSE.name}</a>: ελεύθερη
 					χρήση, με αναφορά «Άτλας πρόσβασης, atlas.haroldpoi.dev».
 				</p>
+				{#if data.missed.length}<p class="meta">Αποτυχημένη σάρωση {data.missed.map((f) => `${fmtDayShort(f.id)} (${f.reason === 'guard' ? 'απορρίφθηκε από τον έλεγχο πληρότητας' : f.reason === 'upstream' ? 'ο πάροχος δεν απάντησε' : f.reason})`).join(', ')}. Τα αρχεία μένουν στο τελευταίο πλήρες στιγμιότυπο.</p>{/if}
 			{/if}
 		</header>
 
@@ -133,7 +134,7 @@
 									<tr>
 										<td>{r.name}<span class="city">{r.city}</span></td>
 										<td>{titleCase(String(r.specialty))}</td>
-										<td>{r.state === 'registered-only' ? 'δηλωμένο ιατρείο' : 'είχε ραντεβού, όχι τώρα'}</td>
+										<td>{r.state === 'registered-only' ? 'δηλωμένο ιατρείο' : 'είχε ραντεβού, όχι στην τελευταία σάρωση'}</td>
 										<td>{lastText(r.lastBookable)}</td>
 									</tr>
 								{/each}

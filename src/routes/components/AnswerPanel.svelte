@@ -38,13 +38,15 @@
 	const answer = $derived(pref && spec ? answerFor(data, pref.id, spec.id, selection.sectors) : null);
 	const history = $derived(pref && spec ? selectionHistory(data, pref.id, spec.id, selection.sectors, historyEnd) : null);
 	const scanDate = $derived(fmtDateLong(data.scan.at));
+	const beforeScan = (date: string | null) => date != null && (daysFromScan(date, data.scan.at) ?? 0) < 0;
+	const dateLabel = (date: string) => beforeScan(date) ? `${fmtDay(date)} (πριν από τη σάρωση)` : fmtDay(date);
 	const SHOW = 5;
 	let allUnits = $state(false);
 	const units = $derived(answer ? (allUnits ? answer.local : answer.local.slice(0, SHOW)) : []);
 
 	function status(u: LocalUnit): string {
 		const declaredOnly = spec != null && !offeredIds(u.provider).includes(spec.id);
-		if (u.status === 'now') return u.date ? `Ραντεβού από ${fmtDay(u.date)}` : 'Ελεύθερο ραντεβού στη σάρωση';
+		if (u.status === 'now') return u.date ? `Ραντεβού από ${dateLabel(u.date)}` : 'Ελεύθερο ραντεβού στη σάρωση';
 		if (u.status === 'recent') return `Όχι σε αυτή τη σάρωση · τελευταία φορά ${fmtDayShort(u.date)}`;
 		const known = spec != null && u.provider.lastBookable != null && String(spec.id) in u.provider.lastBookable;
 		return `${declaredOnly ? 'Δηλωμένο ιατρείο · ' : ''}${known ? 'ποτέ στις σαρώσεις μας' : 'χωρίς ραντεβού στη σάρωση'}`;
@@ -67,7 +69,7 @@
 			</svg>
 			<div>
 				{#if first}
-					<p class="say">Βρέθηκε δημόσιο ηλεκτρονικό ραντεβού{#if first.date}: πρώτο στις <span class="num">{fmtDay(first.date)}</span>{/if}.</p>
+					<p class="say">Βρέθηκε δημόσιο ηλεκτρονικό ραντεβού{#if first.date}: πρώτο στις <span class="num">{dateLabel(first.date)}</span>{/if}.</p>
 					<p class="sub">{providerName(first.provider)}, {titleCase(first.provider.city)}{#if first.date} · {fmtOffset(daysFromScan(first.date, data.scan.at))}{/if} · στη σάρωση της {scanDate}.</p>
 				{:else}
 					<p class="say">Δεν βρέθηκε δημόσιο ηλεκτρονικό ραντεβού στη σάρωση της {scanDate}.</p>
@@ -103,7 +105,7 @@
 						{#each answer.options as o (o.provider.id)}
 							<li class:earliest={o.earliest}>
 								<span class="oname">{providerName(o.provider)}<small>{town(o.provider.city, o.provider.prefectureId)} · {fmtKm(o.km)}{o.provider.approx ? ' · θέση κατά προσέγγιση' : ''}</small></span>
-								<span class="odate num">{fmtDay(o.date)}<small>{o.earliest ? `νωρίτερο από τα ${answer.options.length}` : fmtOffset(daysFromScan(o.date, data.scan.at))}</small></span>
+								<span class="odate num">{dateLabel(o.date)}<small>{o.earliest ? `νωρίτερο από τα ${answer.options.length}` : fmtOffset(daysFromScan(o.date, data.scan.at))}</small></span>
 							</li>
 						{/each}
 					</ol>

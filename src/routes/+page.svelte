@@ -17,6 +17,7 @@
 	import type { AtlasData, AtlasReport, HistoryProviders, Metric, PrefectureBoundaries, Provider, Selection } from '$lib/atlas/types';
 	import { SECTORS } from '$lib/atlas/types';
 	import { calculateActiveSection, listOpenKey, SECTION_IDS, SECTION_ORDER, toggledKey, type Section } from './components/navigation';
+	import { failureReasonText } from './components/history';
 	import { comparableSpecialties, fmtDateLong, fmtDay, parseKey } from './components/format';
 	import MetricSummary from './components/MetricSummary.svelte';
 	import CoverageList from './components/CoverageList.svelte';
@@ -62,6 +63,8 @@
 	let frozenScan = $state<string | null>(null);
 	let frozenData = $state<AtlasData | null>(null);
 	let frozenLoading = $state(false);
+	/** Explains an invalid, expired, or unavailable ?scan= link while latest data stays visible. */
+	let scanNotice = $state<string | null>(null);
 	let frozenToken = 0;
 	let historyCache: HistoryProviders | null = null;
 	let requestToken = 0;
@@ -91,6 +94,14 @@
 	const lastCompleteId = $derived(data ? (data.scans?.length ? data.scans[data.scans.length - 1].id : data.scan.at.slice(0, 10)) : null);
 	const missedSince = $derived(data?.historyDays?.failed?.filter((f) => lastCompleteId != null && f.id > lastCompleteId) ?? []);
 
+	function unavailableScanMessage(scanId: string): string {
+		const latest = data ? fmtDateLong(data.scan.at) : '';
+		const failed = data?.historyDays?.failed?.find((f) => f.id === scanId);
+		if (failed) return `Η σάρωση της ${fmtDateLong(scanId)} απέτυχε (${failureReasonText(failed.reason)}). Βλέπεις την τελευταία πλήρη σάρωση (${latest}).`;
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(scanId) || fmtDateLong(scanId) === scanId) return `Ο σύνδεσμος ζητά άκυρη ημερομηνία σάρωσης. Βλέπεις την τελευταία πλήρη σάρωση (${latest}).`;
+		return `Η σάρωση της ${fmtDateLong(scanId)} δεν υπάρχει πλέον στο ιστορικό των ${data?.historyDays?.windowDays ?? 28} ημερών. Βλέπεις την τελευταία πλήρη σάρωση (${latest}).`;
+	}
+
 	async function loadFrozen(scanId: string) {
 		if (!data) return;
 		const token = ++frozenToken;
@@ -108,15 +119,21 @@
 			}
 			if (!alive || token !== frozenToken || frozenScan !== scanId) return;
 			if (!snapshot) {
-				// The link pointed at a scan we cannot rebuild: fall back to the latest view and clean the URL.
+				// Never leave a frozen banner without the frozen data it promises.
 				frozenScan = null;
 				frozenData = null;
+				scanNotice = `Το ιστορικό της σάρωσης ${fmtDateLong(scanId)} δεν φορτώθηκε. Βλέπεις την τελευταία πλήρη σάρωση (${fmtDateLong(data.scan.at)}).`;
 				syncUrl();
 				return;
 			}
 			frozenData = snapshot;
 		} catch {
-			if (token === frozenToken) frozenData = null;
+			if (token === frozenToken) {
+				frozenScan = null;
+				frozenData = null;
+				scanNotice = `Το ιστορικό της σάρωσης ${fmtDateLong(scanId)} δεν φορτώθηκε. Βλέπεις την τελευταία πλήρη σάρωση (${fmtDateLong(data.scan.at)}).`;
+				syncUrl();
+			}
 		} finally {
 			if (token === frozenToken) frozenLoading = false;
 		}
@@ -308,8 +325,11 @@
   syncingUrl = true;
   ++requestToken;
   pendingSelection = null; updating = false;
-  const state = readAtlasUrl(new URL(window.location.href), data);
+  const currentUrl = new URL(window.location.href);
+  const askedScan = currentUrl.searchParams.has('scan') ? (currentUrl.searchParams.get('scan')?.trim() ?? '') : null;
+  const state = readAtlasUrl(currentUrl, data);
   const scanChanged = state.scan !== frozenScan;
+  scanNotice = askedScan !== null && !state.scan ? unavailableScanMessage(askedScan) : null;
   frozenScan = state.scan;
   if (!frozenScan) { frozenData = null; frozenLoading = false; ++frozenToken; }
   else if (scanChanged || !frozenData) void loadFrozen(frozenScan);
@@ -414,9 +434,10 @@
   <a class="skip-link" href="#atlas-map">Μετάβαση στον χάρτη</a>
   <AtlasNav {data} selection={pendingSelection ?? selection} onChange={pickFromNav} onReset={reset} {updating} {activeSection} onNavigate={navigate} onHeightChange={publishBarHeight} />
   <main class="page">
-  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p>{#if missedSince.length}<p class="missed">Αποτυχία σάρωσης: {#each missedSince as f, i (f.id)}{i ? ', ' : ''}{fmtDay(f.id)}{/each}. Ο πάροχος δεν απάντησε· η ημέρα δεν μετράει ως μέτρηση.</p>{/if}</div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
+  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p>{#if missedSince.length}<p class="missed">Αποτυχία σάρωσης: {#each missedSince as f, i (f.id)}{i ? ', ' : ''}{fmtDay(f.id)} ({failureReasonText(f.reason)}){/each}. {missedSince.length === 1 ? 'Η ημέρα δεν μετράει' : 'Οι ημέρες δεν μετράνε'} ως μέτρηση.</p>{/if}</div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
 
 		<div class="results" aria-busy={updating}>
+			{#if scanNotice}<div class="frozen scan-unavailable" role="status"><p>{scanNotice}</p></div>{/if}
 			{#if frozenScan}
 				<div class="frozen" role="status">
 					<p><strong>Παγωμένη προβολή σάρωσης {fmtDateLong(frozenScan)}.</strong> Η απάντηση και το ιστορικό 28 ημερών αφορούν εκείνη τη σάρωση· οι υπόλοιπες ενότητες δείχνουν την τελευταία σάρωση ({fmtDateLong(data.scan.at)}).</p>
@@ -482,6 +503,7 @@
 	.frozen strong { color: var(--ink); }
 	.frozen button { min-height: 40px; padding: 0 0.7rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--paper); color: var(--accent-d); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 	.frozen-loading { margin: 0; font-size: 0.86rem; color: var(--ink-2); }
+	.scan-unavailable { border-left-color: var(--urgent); }
 	.results[aria-busy='true'] { opacity: 0.72; }
 	.mapblock, .pair, .explorer { display: grid; gap: 1.5rem; align-items: start; min-width: 0; }
 	.point-map-panel { display: grid; gap: 0.65rem; min-width: 0; scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }

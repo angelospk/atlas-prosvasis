@@ -5,7 +5,7 @@
 	import type { AtlasReport, Metric, PrefectureBoundaries, Selection } from '$lib/atlas/types';
 	import { SECTORS, SECTOR_LABEL, type Sector } from '$lib/atlas/types';
 	import { pickerHidden, PUBLIC_SITE, readAtlasUrl, readWaitSort, SECTOR_WIDGETS, sectorPickerHidden, SPECIALTY_WIDGETS, writeAtlasUrl, writeWaitSort, WIDGET_LABELS, type MapMetric, type WaitSort, type Widget } from '$lib/atlas/url';
-	import { orderSectors, parseKey, SECTOR_SHORT, titleCase } from '../../components/format';
+	import { fmtDateLong, orderSectors, parseKey, SECTOR_SHORT, titleCase } from '../../components/format';
 	import AtlasFooter from '../../components/AtlasFooter.svelte';
 	import MetricSummary from '../../components/MetricSummary.svelte';
 	import CoverageList from '../../components/CoverageList.svelte';
@@ -137,7 +137,7 @@
 		{:else if widget === 'waits'}
 			<WaitDistribution {data} {selection} onPickSpecialty={pickSpecialty} onShowOnMap={showOnMap} {specialtyPicker} bind:order={waitSort.order} bind:dir={waitSort.dir} onSortChange={sync} />
 		{:else if widget === 'list'}
-			<CoverageList {data} {selection} {sort} onSort={(s) => { sort = s; selectedKey = null; }} {selectedKey} onSelect={(key) => (selectedKey = key != null && selectedKey !== key ? key : null)} {compact} expanded={listExpanded} onExpandedChange={(next) => (listExpanded = next)} />
+			<p class="snapshot">Στιγμιότυπο σάρωσης {fmtDateLong(data.scan.at)}</p><CoverageList {data} {selection} {sort} onSort={(s) => { sort = s; selectedKey = null; }} {selectedKey} onSelect={(key) => (selectedKey = key != null && selectedKey !== key ? key : null)} {compact} expanded={listExpanded} onExpandedChange={(next) => (listExpanded = next)} />
 		{:else if widget === 'summary'}
 			<MetricSummary {data} {selection} />
 		{:else if widget === 'matrix'}
@@ -156,6 +156,7 @@
 </div>
 
 <style>
+	.snapshot { margin: 0; color: var(--ink-3); font-size: 0.78rem; }
 	.embed { display: grid; gap: 1rem; padding: clamp(0.75rem, 3vw, 1.25rem); min-width: 0; max-width: 1200px; margin: 0 auto; }
 	:global(body:has(.embed)) { background: var(--card, #fff); }
 	.spec { display: grid; gap: 0.25rem; max-width: 22rem; font-size: 0.78rem; font-weight: 600; color: var(--ink-2); }
