@@ -76,20 +76,20 @@
 <style>
 	.bars {
 		display: grid;
-		gap: 0.8rem;
+		gap: 0.75rem;
 	}
 	h2 {
 		font-size: clamp(1.1rem, 1.8vw, 1.3rem);
 	}
 	.sub {
-		margin: 0.3rem 0 0;
-		font-size: 0.84rem;
+		margin: 0.25rem 0 0;
+		font-size: 0.8125rem;
 		color: var(--ink-3);
 		font-variant-numeric: tabular-nums;
 	}
 	.strong {
 		color: var(--ink);
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.list {
 		list-style: none;
@@ -100,13 +100,13 @@
 	.row {
 		display: grid;
 		grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 6.4rem;
-		gap: 0.8rem;
+		gap: 0.75rem;
 		align-items: center;
 		width: 100%;
 		background: none;
 		border: 0;
 		border-bottom: 1px solid var(--line);
-		padding: 0.5rem 0.4rem;
+		padding: 0.5rem 0.5rem;
 		font: inherit;
 		color: var(--ink);
 		text-align: left;
@@ -130,7 +130,7 @@
 		background: var(--accent);
 	}
 	.name {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 500;
 		line-height: 1.25;
 		min-width: 0;
@@ -162,15 +162,16 @@
 	}
 	.val {
 		text-align: right;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		white-space: nowrap;
 	}
 	.val b {
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.of {
+		margin-left: 0.25rem;
 		font-family: var(--sans);
-		font-size: 0.76rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 	.num {
@@ -179,14 +180,14 @@
 	.tools {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 	}
 	.link {
 		background: none;
 		border: 0;
 		padding: 0;
 		font: inherit;
-		font-size: 0.86rem;
+		font-size: 0.875rem;
 		font-weight: 500;
 		color: var(--accent-d);
 		text-decoration: underline;
@@ -203,8 +204,8 @@
 			grid-template-areas:
 				'name  val'
 				'track track';
-			gap: 0.3rem 0.8rem;
-			padding: 0.6rem 0.2rem;
+			gap: 0.25rem 0.75rem;
+			padding: 0.5rem 0.25rem;
 		}
 		.name {
 			grid-area: name;

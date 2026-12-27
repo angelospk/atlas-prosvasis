@@ -102,14 +102,14 @@
 <style>
 	.ranking {
 		display: grid;
-		gap: 0.7rem;
+		gap: 0.75rem;
 	}
 	h2 {
 		font-size: clamp(1.1rem, 1.8vw, 1.3rem);
 	}
 	.sub {
-		margin: 0.3rem 0 0;
-		font-size: 0.84rem;
+		margin: 0.25rem 0 0;
+		font-size: 0.8125rem;
 		color: var(--ink-3);
 	}
 	.rows {
@@ -120,13 +120,13 @@
 	.row {
 		display: grid;
 		grid-template-columns: 1.6rem minmax(0, 1fr) 5.2rem 6.6rem 5.4rem;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		align-items: baseline;
 		width: 100%;
 		background: none;
 		border: 0;
 		border-bottom: 1px solid var(--line);
-		padding: 0.5rem 0.4rem;
+		padding: 0.5rem 0.5rem;
 		font: inherit;
 		color: var(--ink);
 		text-align: left;
@@ -156,8 +156,8 @@
 	}
 	.pref {
 		display: block;
-		font-size: 0.96rem;
-		font-weight: 600;
+		font-size: 1rem;
+		font-weight: 500;
 		line-height: 1.25;
 	}
 	.row.none .pref {
@@ -165,19 +165,19 @@
 	}
 	.seat {
 		display: block;
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 	.num {
 		font-variant-numeric: tabular-nums;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		text-align: right;
 		white-space: nowrap;
 	}
 	.lab {
 		display: block;
 		font-family: var(--sans);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 		font-weight: 400;
 	}
@@ -185,14 +185,14 @@
 		color: var(--ink-3);
 	}
 	.rate {
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.rate.zero {
 		font-weight: 500;
 	}
 	.near {
 		grid-column: 2 / -1;
-		font-size: 0.78rem;
+		font-size: 0.8125rem;
 		color: var(--ink-3);
 	}
 	.near.flag {
@@ -201,16 +201,16 @@
 	.unk {
 		display: inline-block;
 		padding: 0 5px;
-		border-radius: 3px;
+		border-radius: 4px;
 		color: var(--ink-2);
 	}
 	.empty {
-		margin: 0.2rem 0;
+		margin: 0.25rem 0;
 		color: var(--ink-3);
 	}
 	.foot {
 		margin: 0;
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 		max-width: 70ch;
 		font-variant-numeric: tabular-nums;
@@ -222,7 +222,7 @@
 				'rank name  name rate'
 				'.    count pop  pop'
 				'.    near  near near';
-			row-gap: 0.15rem;
+			row-gap: 0.125rem;
 		}
 		.rank {
 			grid-area: rank;
@@ -236,13 +236,13 @@
 		.count,
 		.pop {
 			text-align: left;
-			font-size: 0.86rem;
+			font-size: 0.875rem;
 			display: inline;
 		}
 		/* Two cells side by side: one grid area each (sharing one stacked them). */
 		.count {
 			grid-area: count;
-			margin-right: 0.8rem;
+			margin-right: 0.75rem;
 		}
 		.pop {
 			grid-area: pop;
@@ -251,7 +251,7 @@
 		.count .lab,
 		.pop .lab {
 			display: inline;
-			margin-left: 0.2rem;
+			margin-left: 0.25rem;
 		}
 		.near {
 			grid-area: near;

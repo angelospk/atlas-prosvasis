@@ -133,7 +133,7 @@
 <section class="summary" aria-live="polite">
 	<!-- Every figure below counts only these sectors; say so, or «ο κατάλογος έχει…» reads as the whole catalogue. -->
 	<!-- The counts cover the 28-day window, not today's availability: say so once, above them. -->
-	<p class="scope">{#if !isAllSectors(selection.sectors)}Μόνο: {sectorsLabel(selection.sectors)} · {/if}Σημεία που εμφανίστηκαν {WINDOW_TEXT}</p>
+	<p class="scope">{#if !isAllSectors(selection.sectors)}Μόνο: {sectorsLabel(selection.sectors)} ·{' '}{/if}Σημεία που εμφανίστηκαν {WINDOW_TEXT}</p>
 	{#if selection.mode === 'specialty'}
 		{#if spec}
 			<p class="lede">
@@ -238,7 +238,7 @@
 <style>
 	.summary {
 		display: grid;
-		gap: 0.9rem;
+		gap: 1rem;
 		padding: 0.25rem 0 0.5rem;
 	}
 	.lede {
@@ -250,7 +250,7 @@
 		color: var(--ink);
 	}
 	.lede b {
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.lede.muted {
 		color: var(--ink-3);
@@ -259,8 +259,8 @@
 	.scope {
 		margin: 0 0 -0.5rem;
 		text-wrap: pretty;
-		font-size: 0.78rem;
-		font-weight: 600;
+		font-size: 0.8125rem;
+		font-weight: 500;
 		color: var(--accent-d);
 	}
 	.num {
@@ -268,51 +268,51 @@
 	}
 	.figures {
 		margin: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 2rem;
-		row-gap: 0.6rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.7rem;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 1.25rem 1.5rem;
+		align-items: end;
+		border-top: 1px solid var(--line-2);
+		padding-top: 1rem;
 	}
 	.figures div {
 		display: grid;
-		gap: 0.1rem;
+		gap: 0.125rem;
 		min-width: 7.5rem;
 	}
 	dt {
-		font-size: 0.76rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 	dd {
 		margin: 0;
-		font-size: 1.3rem;
-		line-height: 1.1;
-		font-weight: 600;
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+		font-weight: 500;
 		color: var(--ink);
 	}
-	.more { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0; min-height: 28px; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+	.more { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0; min-height: 28px; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
 	.more:hover { text-decoration-color: var(--accent); }
 	.more .chev { color: var(--ink-3); transition: transform 0.15s ease; }
 	.more[aria-expanded='true'] .chev { transform: rotate(180deg); }
-	.inline { padding: 0.1rem 0.15rem; min-height: 24px; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-	.more:focus-visible, .inline:focus-visible, .panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+	.inline { padding: 0.125rem 0.125rem; min-height: 24px; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+	.more:focus-visible, .inline:focus-visible, .panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 	.panel[hidden] { display: none; }
-	.panel { display: grid; gap: 0.6rem; padding: 0.8rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-	.hint { margin: 0; font-size: 0.76rem; color: var(--ink-3); }
-	.sectors { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.84rem; color: var(--ink-2); }
-	.sectors li { display: inline-flex; align-items: center; gap: 0.35rem; }
-	.sectors b { color: var(--ink); font-weight: 600; }
-	.greece { justify-self: start; min-height: 40px; padding: 0 0.8rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+	.panel { display: grid; gap: 0.5rem; padding: 0.75rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-box); }
+	.hint { margin: 0; font-size: 0.75rem; color: var(--ink-3); }
+	.sectors { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.8125rem; color: var(--ink-2); }
+	.sectors li { display: inline-flex; align-items: center; gap: 0.25rem; }
+	.sectors b { color: var(--ink); font-weight: 500; }
+	.greece { justify-self: start; min-height: 40px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 	.greece:hover { border-color: var(--ink-3); color: var(--ink); }
 	.greece:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-	.go { justify-self: start; min-height: 40px; padding: 0 0.8rem; border: 1px solid var(--accent); border-radius: var(--r-ctl); background: var(--accent); color: #fff; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+	.go { justify-self: start; min-height: 40px; padding: 0 0.75rem; border: 1px solid var(--accent); border-radius: var(--r-ctl); background: var(--accent); color: #fff; font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 	.entries { list-style: none; margin: 0; padding: 0; display: grid; max-height: 16rem; overflow-y: auto; }
 	.entries li + li { border-top: 1px solid var(--paper-2); }
-	.entries button, .entries .static { display: flex; justify-content: space-between; align-items: baseline; gap: 0.8rem; width: 100%; min-height: 36px; padding: 0.35rem 0.2rem; background: none; border: 0; font: inherit; font-size: 0.86rem; color: var(--ink); text-align: left; }
+	.entries button, .entries .static { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; width: 100%; min-height: 36px; padding: 0.25rem 0.25rem; background: none; border: 0; font: inherit; font-size: 0.875rem; color: var(--ink); text-align: left; }
 	.entries button { cursor: pointer; }
 	.entries button:hover { background: var(--paper); }
-	.entries small { flex: none; font-size: 0.74rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+	.entries small { flex: none; font-size: 0.75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 	dd.flag {
 		color: var(--urgent);
 	}
@@ -324,7 +324,7 @@
 		.figures {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
-			gap: 0.8rem 1.25rem;
+			gap: 0.75rem 1.25rem;
 			align-items: end;
 		}
 		.figures div {
@@ -332,7 +332,7 @@
 			align-content: end;
 		}
 		dd {
-			font-size: 1.2rem;
+			font-size: 1.25rem;
 		}
 	}
 </style>

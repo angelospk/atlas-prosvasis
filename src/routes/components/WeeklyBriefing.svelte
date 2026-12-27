@@ -73,22 +73,22 @@
 <style>
 	.briefing {
 		display: grid;
-		gap: 0.9rem;
-		padding: 0.5rem 0 0.8rem;
+		gap: 1rem;
+		padding: 0.5rem 0 0.75rem;
 		border-bottom: 1px solid var(--line);
 	}
 	header {
 		max-width: 62ch;
 	}
 	h2 {
-		font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+		font-size: clamp(1.375rem, 2.4vw, 1.75rem);
 	}
 	.date {
 		white-space: nowrap;
 	}
 	.context {
-		margin: 0.4rem 0 0;
-		font-size: 0.86rem;
+		margin: 0.5rem 0 0;
+		font-size: 0.875rem;
 		color: var(--ink-3);
 	}
 	.findings {
@@ -102,13 +102,13 @@
 	.findings li {
 		display: grid;
 		grid-template-columns: 2rem minmax(0, 1fr);
-		gap: 0.6rem;
+		gap: 0.5rem;
 		align-items: baseline;
 		border-top: 1px solid var(--line);
 		padding: 0.75rem 0;
 	}
 	.n {
-		font-size: 1.2rem;
+		font-size: 1.25rem;
 		line-height: 1;
 		color: var(--ink-3);
 		font-weight: 500;
@@ -116,14 +116,14 @@
 	}
 	.finding {
 		display: grid;
-		gap: 0.3rem;
+		gap: 0.25rem;
 		margin: 0;
 		color: var(--ink);
 	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 1.2rem;
+		gap: 0 1.25rem;
 	}
 	.text {
 		font-size: clamp(1rem, 1.5vw, 1.12rem);
@@ -136,7 +136,7 @@
 		background: none;
 		border: 0;
 		cursor: pointer;
-		font-size: 0.82rem;
+		font-size: 0.8125rem;
 		font-weight: 500;
 		color: var(--accent-d);
 		text-decoration: underline;
@@ -154,10 +154,10 @@
 	@media (max-width: 600px) {
 		.findings li {
 			grid-template-columns: 1.5rem minmax(0, 1fr);
-			gap: 0.45rem;
+			gap: 0.5rem;
 		}
 		.n {
-			font-size: 1.05rem;
+			font-size: 1.125rem;
 		}
 	}
 </style>

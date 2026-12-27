@@ -84,7 +84,6 @@
 	/** Specialty count: five greens, the lowest class is still a tone (0–5 is not "none"). */
 	const COUNT_FILL: Record<Cls, string> = { 0: '#e3edf3', 1: '#c1d9e7', 2: '#8bb7d0', 3: '#4c88af', 4: '#164e78' };
 	const RATE_TEXT: Record<Cls, string> = { 0: '0, δεν καταγράφεται', 1: 'έως 1', 2: '1 έως 2', 3: '2 έως 4', 4: 'πάνω από 4' };
-	const SERIF = '"Source Serif 4", Georgia, serif';
 	const SANS = '"IBM Plex Sans", system-ui, sans-serif';
 
 	// ---- geometry: projected once per boundaries, fitted to W user units ----
@@ -283,7 +282,7 @@
 			ctx.textBaseline = 'alphabetic';
 			// Title, subtitle.
 			ctx.fillStyle = INK;
-			ctx.font = `600 26px ${SERIF}`;
+			ctx.font = `500 26px ${SANS}`;
 			ctx.fillText(title, m, m + 26);
 			ctx.fillStyle = INK3;
 			ctx.font = `400 15px ${SANS}`;
@@ -451,7 +450,7 @@
 	</div>
 
 	<p class="foot">
-		{#if waitMode}Ημέρες από τη σάρωση. · {:else if rateMode}0 = εκτός καταλόγου. · {/if}Όρια © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://www.geoboundaries.org/" rel="noopener">geoBoundaries</a>
+		{#if waitMode}Ημέρες από τη σάρωση. · {:else if rateMode}0 = εκτός καταλόγου. · {/if}{waitMode || rateMode ? ' ' : ''}Όρια © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://www.geoboundaries.org/" rel="noopener">geoBoundaries</a>
 	</p>
 </figure>
 
@@ -485,28 +484,39 @@
 {/snippet}
 
 <style>
- /* After the figcaption in the DOM (it must be first), above it on screen. */
- .metric-switch { order:-1; display:flex; flex-wrap:wrap; gap:4px; background:var(--paper-2); padding:4px; border-radius:8px; width:fit-content; }
- .metric-switch button { border:0; background:none; padding:.6rem .8rem; min-height:44px; border-radius:5px; font-size:.82rem; }
- .metric-switch button[aria-pressed='true'] { background:var(--accent); color:white; }
+ /* The measure: a quiet segmented control, the chosen one raised. */
+	.metric-switch { display: flex; flex-wrap: wrap; gap: 2px; background: #d9e5ec; padding: 4px; border-radius: 12px; width: fit-content; }
+	.metric-switch button { border: 0; background: none; padding: 0 0.75rem; min-height: 36px; border-radius: var(--r-ctl); font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); }
+	.metric-switch button:hover { color: var(--ink); }
+	.metric-switch button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(21, 44, 59, 0.12); }
+	@media (pointer: coarse) { .metric-switch button { min-height: 44px; } }
+	@media (min-width: 720px) {
+		.choro { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+		.choro > :global(*) { grid-column: 1 / -1; }
+		.choro > figcaption { grid-column: 1; }
+		.choro > .metric-switch { grid-column: 2; grid-row: 1; }
+		.choro > .legend { grid-column: 1; align-self: center; }
+		.choro > .tools { grid-column: 2; }
+	}
 
 	.choro {
 		margin: 0;
 		display: grid;
-		gap: 0.7rem;
+		min-width: 0;
+		gap: 0.75rem;
 	}
 	figcaption h2 {
-		font-size: clamp(1.15rem, 2vw, 1.4rem);
+		font-size: clamp(1.375rem, 2.4vw, 1.75rem);
 	}
 	.sub {
-		margin: 0.3rem 0 0;
-		font-size: 0.84rem;
+		margin: 0.25rem 0 0;
+		font-size: 0.8125rem;
 		color: var(--ink-3);
 	}
 	.frame {
 		position: relative;
 		border: 1px solid var(--line);
-		border-radius: 10px;
+		border-radius: var(--r-box);
 		overflow: hidden;
 		background: var(--card);
 	}
@@ -532,20 +542,20 @@
 		max-width: calc(100% - 1.2rem);
 		background: var(--card);
 		border: 1px solid var(--line-2);
-		border-radius: 8px;
-		padding: 0.6rem 0.75rem;
-		font-size: 0.82rem;
+		border-radius: var(--r-ctl);
+		padding: 0.5rem 0.75rem;
+		font-size: 0.8125rem;
 		box-shadow: var(--shadow);
 		pointer-events: none;
 		display: grid;
-		gap: 0.15rem;
+		gap: 0.125rem;
 	}
 	.tip b {
-		font-size: 0.98rem;
-		font-weight: 600;
+		font-size: 1rem;
+		font-weight: 500;
 	}
 	.say {
-		margin: 0.2rem 0 0;
+		margin: 0.25rem 0 0;
 		color: var(--ink);
 		line-height: 1.35;
 	}
@@ -555,27 +565,27 @@
 		margin: 0;
 	}
 	.figs {
-		margin: 0.35rem 0 0;
+		margin: 0.25rem 0 0;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 0.4rem 0.9rem;
+		gap: 0.5rem 1rem;
 	}
 	.figs .wide {
 		grid-column: 1 / -1;
 	}
 	.figs dt {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 	.figs dd {
 		margin: 0;
 		font-size: 1rem;
-		font-weight: 600;
+		font-weight: 500;
 		line-height: 1.2;
 		color: var(--ink);
 	}
 	.figs dd .muted {
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 	}
 	.figs dd.zero {
 		color: var(--ink-3);
@@ -597,14 +607,14 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem 1.2rem;
-		font-size: 0.78rem;
+		gap: 0.25rem 1.25rem;
+		font-size: 0.8125rem;
 		color: var(--ink-2);
 	}
 	.lg {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
 	.sw {
 		display: inline-block;
@@ -627,17 +637,17 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-size: 0.82rem;
+		font-size: 0.8125rem;
 		color: var(--ink-2);
 	}
 	.pick select {
 		font: inherit;
-		font-size: 0.88rem;
+		font-size: 0.875rem;
 		color: var(--ink);
 		background: var(--card);
 		border: 1px solid var(--line-2);
 		border-radius: var(--r-ctl);
-		padding: 0.4rem 0.6rem;
+		padding: 0.5rem 0.5rem;
 		max-width: 14rem;
 	}
 	.spacer {
@@ -647,10 +657,9 @@
 		background: var(--card);
 		border: 1px solid var(--line-2);
 		border-radius: var(--r-ctl);
-		padding: 0.4rem 0.8rem;
-		font-size: 0.82rem;
-		font-weight: 600;
-		letter-spacing: 0.02em;
+		padding: 0.5rem 0.75rem;
+		font-size: 0.8125rem;
+		font-weight: 500;
 		color: var(--ink-2);
 		cursor: pointer;
 	}
@@ -664,7 +673,7 @@
 	}
 	.foot {
 		margin: 0;
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 		max-width: 80ch;
 	}
@@ -680,20 +689,12 @@
 			margin-top: 0.5rem;
 			box-shadow: none;
 		}
-		/* The picker takes a row; PNG takes the next one. */
-		.tools {
-			display: grid;
-			grid-template-columns: 1fr;
-		}
 		.pick select {
 			max-width: none;
 			flex: 1;
 		}
 		.spacer {
 			display: none;
-		}
-		.tool {
-			text-align: center;
 		}
 	}
 </style>

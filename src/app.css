@@ -1,5 +1,5 @@
 /* Global base only. The doctor page owns its theme (scoped CSS vars on .doc); this file
-   sets the same warm paper base so nothing cold flashes behind it on load or overscroll. */
+   sets the same sea-paper base so nothing cold flashes behind it on load or overscroll. */
 
 * {
 	box-sizing: border-box;
@@ -15,7 +15,7 @@ body {
 body {
 	background: #edf3f6;
 	color: #152c3b;
-	font-family: 'Commissioner', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
 	-webkit-font-smoothing: antialiased;
 	-webkit-tap-highlight-color: transparent;
 	text-rendering: optimizeLegibility;

@@ -156,12 +156,12 @@
 </div>
 
 <style>
-	.snapshot { margin: 0; color: var(--ink-3); font-size: 0.78rem; }
+	.snapshot { margin: 0; color: var(--ink-3); font-size: 0.8125rem; }
 	.embed { display: grid; gap: 1rem; padding: clamp(0.75rem, 3vw, 1.25rem); min-width: 0; max-width: 1200px; margin: 0 auto; }
 	:global(body:has(.embed)) { background: var(--card, #fff); }
-	.spec { display: grid; gap: 0.25rem; max-width: 22rem; font-size: 0.78rem; font-weight: 600; color: var(--ink-2); }
-	.sectors { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-	.chip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); font: inherit; font-size: 0.84rem; font-weight: 500; color: var(--ink-3); cursor: pointer; }
+	.spec { display: grid; gap: 0.25rem; max-width: 22rem; font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); }
+	.sectors { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+	.chip { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); font: inherit; font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); cursor: pointer; }
 	.chip.on { color: var(--ink); border-color: var(--ink); }
 	.chip:disabled { cursor: default; }
 	.spec select { height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); padding: 0 0.5rem; font: inherit; font-size: 16px; }

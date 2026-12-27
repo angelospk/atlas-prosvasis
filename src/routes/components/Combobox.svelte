@@ -164,7 +164,7 @@
 	.field {
 		position: relative;
 		display: grid;
-		gap: 0.3rem;
+		gap: 0.25rem;
 		min-width: 0;
 	}
 	.clear {
@@ -183,7 +183,7 @@
 		border-radius: 50%;
 		background: none;
 		color: var(--ink-3);
-		font-size: 1.1rem;
+		font-size: 1.125rem;
 		line-height: 1;
 		cursor: pointer;
 	}
@@ -203,8 +203,8 @@
 		padding-right: 36px;
 	}
 	.flabel {
-		font-size: 0.8rem;
-		font-weight: 600;
+		font-size: 0.8125rem;
+		font-weight: 500;
 		color: var(--ink-2);
 	}
 	input {
@@ -231,10 +231,10 @@
 		border-color: var(--accent);
 	}
 	.compact {
-		gap: 0.15rem;
+		gap: 0.125rem;
 	}
 	.compact .flabel {
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 	}
 	.compact input {
 		min-height: 44px;
@@ -253,7 +253,7 @@
 	.inline input {
 		min-height: 38px;
 		height: 38px;
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		padding: 0 10px;
 	}
 	.inline .list {
@@ -280,15 +280,15 @@
 		/* The nav bar sets white text; the open list is a white card. */
 		color: var(--ink);
 		border: 1px solid var(--line-2);
-		border-radius: 10px;
+		border-radius: var(--r-box);
 		box-shadow: var(--shadow);
 	}
 	.list li {
 		display: flex;
 		justify-content: space-between;
 		gap: 0.75rem;
-		padding: 0.5rem 0.8rem;
-		font-size: 0.93rem;
+		padding: 0.5rem 0.75rem;
+		font-size: 0.875rem;
 		cursor: pointer;
 		white-space: normal;
 		overflow-wrap: anywhere;
@@ -297,7 +297,7 @@
 		background: var(--paper-2);
 	}
 	.list li.chosen {
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.list li.empty {
 		color: var(--ink-3);
@@ -305,6 +305,6 @@
 	}
 	.sub {
 		color: var(--ink-3);
-		font-size: 0.82rem;
+		font-size: 0.8125rem;
 	}
 </style>

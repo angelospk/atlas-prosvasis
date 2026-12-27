@@ -44,24 +44,25 @@
 </header>
 <style>
 	.nav-shell { position:sticky; top:0; z-index:50; background:var(--accent-d); color:white; border-bottom:1px solid #ffffff26; }
-	.inner { max-width:1360px; margin:auto; padding:0 clamp(1rem,4vw,2.5rem); display:flex; align-items:center; gap:.9rem; min-height:56px; }
-	.brand { display:flex; align-items:center; flex:none; border-radius:8px; }
+	.inner { max-width:1360px; margin:auto; padding:0 clamp(1rem,4vw,2rem); display:flex; align-items:center; gap:1rem; min-height:56px; }
+	.brand { display:flex; align-items:center; flex:none; border-radius:var(--r-ctl); }
 	.pick { min-width:0; }
-	.tail { display:flex; align-items:center; gap:.6rem; margin-left:auto; min-width:0; }
-	nav { display:flex; gap:1.3rem; } nav a { display:flex; align-items:center; min-height:56px; border-bottom:3px solid transparent; padding-top:3px; font-size:.88rem; color:#d4e4ee; white-space:nowrap; }
+	.tail { display:flex; align-items:center; gap:0.5rem; margin-left:auto; min-width:0; }
+	nav { display:flex; gap:1.25rem; } nav a { display:flex; align-items:center; min-height:56px; border-bottom:3px solid transparent; padding-top:3px; font-size:0.875rem; color:#d4e4ee; white-space:nowrap; }
 	nav a[aria-current] { color:white; border-bottom-color:#f2c56e; } a:focus-visible { outline:2px solid #f2c56e; outline-offset:2px; }
 	.status { display:inline-flex; width:14px; }
 	.spinner { width:.75rem; height:.75rem; border:1.5px solid #ffffff59; border-top-color:#f2c56e; border-radius:50%; animation:atlas-spin .8s linear infinite; }
 	@keyframes atlas-spin { to { transform:rotate(360deg); } }
 	.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+	@media (min-width:900px) and (max-width:1080px) { nav { gap:0.75rem; } nav a { font-size:0.8125rem; } .tail { flex:none; } }
 	@media (max-width:899px) {
 		/* Row 1: the pickers and reset, full width. Row 2: mark and sections. */
-		.inner { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:'pick pick' 'brand tail'; gap:.1rem .7rem; padding-top:.5rem; min-height:0; }
+		.inner { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:'pick pick' 'brand tail'; gap:0.125rem 0.75rem; padding-top:0.5rem; min-height:0; }
 		.pick { grid-area:pick; display:flex; } .brand { grid-area:brand; } .tail { grid-area:tail; margin-left:0; justify-content:space-between; }
 		nav { gap:clamp(.45rem,2.2vw,1.2rem); min-width:0; overflow-x:auto; scrollbar-width:none; } nav a { min-height:44px; font-size:clamp(.74rem,3.2vw,.84rem); }
 		.brand :global(svg) { width:26px; height:26px; }
 	}
-	@media (max-width:360px) { .inner { padding-inline:.6rem; column-gap:.5rem; } nav { gap:.4rem; } nav a { font-size:.72rem; } .tail { gap:.3rem; } }
+	@media (max-width:360px) { .inner { padding-inline:0.5rem; column-gap:0.5rem; } nav { gap:0.5rem; } nav a { font-size:0.75rem; } .tail { gap:0.25rem; } }
 	/* No room for a sixth link on a phone: the data stay one tap away in every section and the footer. */
 	@media (max-width:560px) { nav a.data { display:none; } }
 </style>

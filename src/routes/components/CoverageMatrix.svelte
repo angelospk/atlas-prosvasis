@@ -228,46 +228,46 @@
 {/if}
 
 <style>
-	.compact-matrix, .matrix { display: grid; gap: 0.7rem; min-width: 0; scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }
-	h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
-	.compact-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-	.compact-controls label { display: grid; gap: 0.25rem; color: var(--ink-2); font-size: 0.8rem; font-weight: 600; }
+	.compact-matrix, .matrix { display: grid; gap: 0.75rem; min-width: 0; scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }
+	h2 { font-size: clamp(1.375rem, 2.4vw, 1.75rem); }
+	.compact-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+	.compact-controls label { display: grid; gap: 0.25rem; color: var(--ink-2); font-size: 0.8125rem; font-weight: 500; }
 	.compact-controls select { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); padding: 0 0.5rem; font: inherit; font-size: 16px; }
 	.compact-rows { list-style: none; margin: 0; padding: 0; min-width: 0; }
-	.compact-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; padding: 0.65rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
+	.compact-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
 	.compact-rows li > div { min-width: 0; }
-	.compact-name { display: block; overflow-wrap: anywhere; font-weight: 600; }
-	.compact-number { display: block; margin-top: 0.15rem; color: var(--ink-2); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-	.compact-rows button, .pagination button { min-height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); padding: 0 0.7rem; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+	.compact-name { display: block; overflow-wrap: anywhere; font-weight: 500; }
+	.compact-number { display: block; margin-top: 0.125rem; color: var(--ink-2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+	.compact-rows button, .pagination button { min-height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); padding: 0 0.75rem; font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 	.compact-rows button { white-space: nowrap; }
-	.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; min-width: 0; }
+	.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-width: 0; }
 	.bar .h2row { margin-right: auto; }
 	.metrics { display: inline-flex; overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--r-ctl); }
-	.metrics button { min-height: 44px; border: 0; border-right: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); padding: 0 0.7rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
+	.metrics button { min-height: 44px; border: 0; border-right: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); padding: 0 0.75rem; font: inherit; font-size: 0.8125rem; cursor: pointer; }
 	.metrics button:last-child { border-right: 0; }
 	.metrics button.on { background: var(--ink); color: var(--paper); }
-	.readout { margin: 0; color: var(--ink-2); font-size: 0.86rem; }
-	.period { margin: 0; color: var(--ink-3); font-size: 0.8rem; }
-	.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--ink-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+	.readout { margin: 0; color: var(--ink-2); font-size: 0.875rem; }
+	.period { margin: 0; color: var(--ink-3); font-size: 0.8125rem; }
+	.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--ink-2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 	.pagination button:disabled { opacity: 0.45; cursor: default; }
-	.scroll { max-width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-	table { border-collapse: separate; border-spacing: 0; font-size: 0.78rem; max-width: 100%; }
+	.scroll { max-width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--card); }
+	table { border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; max-width: 100%; }
 	th { position: sticky; z-index: 2; background: var(--card); padding: 0; font-weight: 500; text-align: left; }
 	thead th { top: 0; vertical-align: bottom; border-bottom: 1px solid var(--line-2); }
 	th.corner { left: 0; z-index: 3; min-width: 10rem; color: var(--ink-3); font-size: 0.72rem; }
 	th.row { left: 0; min-width: 10rem; border-right: 1px solid var(--line-2); white-space: nowrap; }
 	th.col { width: 22px; min-width: 22px; }
-	.hbtn { width: 100%; border: 0; background: none; color: inherit; padding: 0.35rem 0.6rem; font: inherit; text-align: left; cursor: pointer; }
+	.hbtn { width: 100%; border: 0; background: none; color: inherit; padding: 0.25rem 0.5rem; font: inherit; text-align: left; cursor: pointer; }
 	.hbtn:hover, th.on .hbtn { color: var(--accent-d); }
-	.vert { height: 8.5rem; display: flex; align-items: flex-end; justify-content: center; padding: 0.3rem 0; writing-mode: vertical-rl; white-space: nowrap; }
+	.vert { height: 8.5rem; display: flex; align-items: flex-end; justify-content: center; padding: 0.25rem 0; writing-mode: vertical-rl; white-space: nowrap; }
 	.cell { position: relative; width: 22px; height: 22px; min-height: 22px; border: 0; border-right: 1px solid var(--paper-2); border-bottom: 1px solid var(--paper-2); background: var(--card); color: var(--ink); padding: 0; font: inherit; font-size: 0.66rem; font-variant-numeric: tabular-nums; cursor: pointer; }
 	.cell.has { background: color-mix(in oklab, var(--card), var(--tone-ink) calc(var(--t) * 100%)); }
 	.cell.zero { background: var(--paper); color: var(--ink-3); }
 	.cell.unknown { background: var(--hatch), var(--card); }
 	.cell.flag::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: 2px; height: 2px; background: var(--urgent); }
 	.cell:hover, .cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
-	.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; color: var(--ink-2); font-size: 0.76rem; }
-	.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+	.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; color: var(--ink-2); font-size: 0.75rem; }
+	.legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
 	.sw { display: inline-block; width: 16px; height: 12px; border: 1px solid var(--line); border-radius: 2px; background: color-mix(in oklab, var(--card), var(--tone-ink) 35%); }
 	.sw.zero { background: var(--paper); }
 	.sw.hatch { background: var(--hatch), var(--card); }

@@ -63,17 +63,17 @@
 {/if}
 
 <style>
-	.compare { display: grid; gap: 0.6rem; margin-top: 1rem; padding: 0.8rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 0.82rem; }
-	h3 { margin: 0; font: 600 0.88rem var(--sans); color: var(--ink); }
-	.pick { display: grid; gap: 0.3rem; color: var(--ink-3); font-size: 0.76rem; }
-	select { width: 100%; min-width: 0; height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); padding: 0 0.6rem; color: var(--ink); background: var(--card); font: inherit; font-size: 16px; }
+	.compare { display: grid; gap: 0.5rem; margin-top: 1rem; padding: 0.75rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-box); font-size: 0.8125rem; }
+	h3 { margin: 0; font: 500 0.875rem var(--sans); color: var(--ink); }
+	.pick { display: grid; gap: 0.25rem; color: var(--ink-3); font-size: 0.75rem; }
+	select { width: 100%; min-width: 0; height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); padding: 0 0.5rem; color: var(--ink); background: var(--card); font: inherit; font-size: 16px; }
 	table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-	th, td { padding: 0.4rem 0.3rem; border-top: 1px solid var(--paper-2); text-align: right; vertical-align: baseline; }
+	th, td { padding: 0.5rem 0.25rem; border-top: 1px solid var(--paper-2); text-align: right; vertical-align: baseline; }
 	thead > tr > * { border-top: 0; }
-	thead th { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+	thead th { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
 	tbody th { text-align: left; font-weight: 400; color: var(--ink-3); }
 	td { color: var(--ink-2); }
-	td.better { color: var(--ink); font-weight: 700; }
-	small { display: block; color: var(--ink-3); font-size: 0.7rem; font-weight: 400; }
-	.note { margin: 0; color: var(--ink-3); font-size: 0.72rem; }
+	td.better { color: var(--ink); font-weight: 500; }
+	small { display: block; color: var(--ink-3); font-size: 0.75rem; font-weight: 400; }
+	.note { margin: 0; color: var(--ink-3); font-size: 0.75rem; }
 </style>

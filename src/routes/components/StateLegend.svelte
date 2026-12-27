@@ -17,14 +17,18 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: 0.3rem;
-		font-size: 0.8rem;
+		gap: 0.25rem;
+		font-size: 0.8125rem;
 		color: var(--ink-2);
 	}
 	li {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
+	}
+	.area,
+	.pt {
+		flex: none;
 	}
 	.area {
 		display: inline-block;

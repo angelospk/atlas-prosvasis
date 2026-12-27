@@ -82,29 +82,29 @@
 </div>
 
 <style>
-	.pickers { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
-	.desktop-pickers { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 13rem); gap: 0.4rem; min-width: 0; }
+	.pickers { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+	.desktop-pickers { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 13rem); gap: 0.5rem; min-width: 0; }
 	.native-pickers { display: none; }
 	.native-pickers label { min-width: 0; }
-	select { width: 100%; min-width: 0; height: 40px; min-height: 40px; padding: 0 0.45rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; text-overflow: ellipsis; }
+	select { width: 100%; min-width: 0; height: 40px; min-height: 40px; padding: 0 0.5rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; text-overflow: ellipsis; }
 	.sectors { position: relative; flex: none; }
-	summary { list-style: none; display: inline-flex; align-items: center; gap: 0.3rem; height: 38px; min-height: 38px; padding: 0 0.6rem; border: 1px solid #ffffff59; border-radius: var(--r-ctl); color: #fff; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
+	summary { list-style: none; display: inline-flex; align-items: center; gap: 0.25rem; height: 38px; min-height: 38px; padding: 0 0.5rem; border: 1px solid #ffffff59; border-radius: var(--r-ctl); color: #fff; font-size: 0.8125rem; cursor: pointer; white-space: nowrap; }
 	summary::-webkit-details-marker { display: none; }
-	.count { background: #f2c56e; color: var(--ink); border-radius: 999px; padding: 0 0.35rem; font-size: 0.72rem; font-weight: 600; }
+	.count { background: #f2c56e; color: var(--ink); border-radius: 999px; padding: 0 0.25rem; font-size: 0.75rem; font-weight: 500; }
 	.chev { transition: transform 0.15s ease; }
 	.sectors[open] .chev { transform: rotate(180deg); }
-	.chips { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; display: grid; gap: 0.3rem; padding: 0.5rem; background: var(--card); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow); min-width: 12rem; }
-	.chip { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); font-size: 0.86rem; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+	.chips { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; display: grid; gap: 0.25rem; padding: 0.5rem; background: var(--card); border: 1px solid var(--line-2); border-radius: var(--r-box); box-shadow: var(--shadow); min-width: 12rem; }
+	.chip { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); font-size: 0.875rem; font-weight: 500; color: var(--ink-2); cursor: pointer; }
 	.chip.on { color: var(--ink); border-color: var(--ink); }
 	summary:hover, .reset:hover { background: #ffffff1f; }
-	.reset { flex: none; width: 38px; height: 38px; min-height: 38px; display: grid; place-items: center; border: 1px solid #ffffff59; border-radius: var(--r-ctl); background: none; color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+	.reset { flex: none; width: 38px; height: 38px; min-height: 38px; display: grid; place-items: center; border: 1px solid #ffffff59; border-radius: var(--r-ctl); background: none; color: #fff; font-size: 1.25rem; line-height: 1; cursor: pointer; }
 	.reset:focus-visible { outline: 2px solid #f2c56e; outline-offset: 2px; }
 	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 	@media (max-width: 899px), (pointer: coarse) {
 		.pickers { flex: 1; }
 		.desktop-pickers { display: none; }
-		.native-pickers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.35rem; flex: 1; min-width: 0; }
-		summary { height: 40px; min-height: 40px; padding: 0 0.45rem; }
+		.native-pickers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem; flex: 1; min-width: 0; }
+		summary { height: 40px; min-height: 40px; padding: 0 0.5rem; }
 		.reset { width: 40px; height: 40px; min-height: 40px; }
 	}
 	@media (max-width: 420px) {

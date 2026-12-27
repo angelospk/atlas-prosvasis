@@ -60,21 +60,19 @@
 
 <style>
 	.key { display: grid; gap: 1rem; min-width: 0; }
-	h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
-	ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-	li { display: grid; grid-template-rows: 1fr auto; gap: 0.9rem; padding: 1rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--r-box); min-width: 0; }
+	h2 { font-size: clamp(1.375rem, 2.4vw, 1.75rem); }
+	ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+	li { display: grid; grid-template-rows: 1fr auto; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line-2); min-width: 0; }
 	p { margin: 0; font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
 	p a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 	p a:hover { color: var(--accent-d); }
-	.actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-	button { min-height: 40px; padding: 0 0.8rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--accent-d); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+	button { min-height: 40px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--accent-d); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 	button:hover { border-color: var(--accent); }
-	button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-	button.primary:hover { background: var(--accent-d); }
-	.actions button:not(.primary) { border-color: transparent; background: none; padding: 0 0.4rem; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+	.actions button:not(.primary) { border-color: transparent; background: none; padding: 0 0.5rem; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 	.actions button:not(.primary):hover { text-decoration-color: var(--accent); }
 	.fold { min-width: 0; }
-	.toggle { margin-top: 1rem; }
+	.toggle { margin-top: 1.5rem; }
 	/* While all findings show, «Λιγότερα ευρήματα» stays at the bottom of the screen. */
 	.toggle.stuck { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; box-shadow: var(--shadow); }
 	button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -84,7 +84,7 @@
 		place-items: center;
 		width: 28px;
 		height: 28px;
-		border-radius: 6px;
+		border-radius: var(--r-ctl);
 		color: var(--ink-3);
 		cursor: pointer;
 	}
@@ -107,19 +107,19 @@
 		z-index: 40;
 		width: max-content;
 		max-width: min(17rem, 80vw);
-		padding: 0.6rem 0.7rem;
+		padding: 0.5rem 0.75rem;
 		background: var(--card);
 		border: 1px solid var(--line-2);
-		border-radius: 8px;
+		border-radius: var(--r-ctl);
 		box-shadow: 0 6px 18px #152c3b1f;
-		font-size: 0.82rem;
+		font-size: 0.8125rem;
 		font-weight: 400;
 		color: var(--ink);
 		text-align: left;
 	}
 	.t {
-		margin: 0 0 0.45rem;
-		font-weight: 600;
+		margin: 0 0 0.5rem;
+		font-weight: 500;
 	}
 	.t span {
 		font-weight: 400;
@@ -127,17 +127,17 @@
 	}
 	.fmt {
 		display: flex;
-		gap: 0.4rem;
+		gap: 0.5rem;
 		margin-bottom: 0.5rem;
 	}
 	.fmt a {
 		flex: 1;
 		text-align: center;
-		padding: 0.3rem 0.6rem;
+		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--line-2);
-		border-radius: 6px;
+		border-radius: var(--r-ctl);
 		color: var(--accent-d);
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: none;
 	}
 	.fmt a:hover {

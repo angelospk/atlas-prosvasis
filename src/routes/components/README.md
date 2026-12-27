@@ -37,10 +37,8 @@ the same rule (`specialtyId != null && prefectureId == null ? 'specialty' : 'pla
 declares the palette and fonts as custom properties and holds the few shared, intentionally
 global classes: `.smark.{esy|pfy|eopyy|private}` (the sector square; add `.off` for an absent
 sector), `.hatch` (unknown data), and the Leaflet pin/cluster/tooltip classes (`.atlas-pin`,
-`.atlas-cluster`, `.atlas-km`). Fonts: **Source Serif 4** (headings only, 600/700, upright) and
-**IBM Plex Sans** (everything else, numbers included, tabular). They are not loaded here; the
-page's `<svelte:head>` must add
-`https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap`.
+`.atlas-cluster`, `.atlas-km`). Font: **IBM Plex Sans** for everything, weights 400 and 500 (600 only for
+`strong`), numbers tabular. `src/app.html` loads it once for the pages and the embeds.
 No italics anywhere.
 
 **Copy rules.** No em dashes in UI text; a comma, a middle dot «·» or a full stop instead.
@@ -108,7 +106,7 @@ Tap or click a prefecture (on the map or the alphabetical `<select>`) calls
 `onSelect(prefectureId)`; nothing opens. The hover/focus tooltip stays on desktop (hidden under
 720px). Every path is `tabindex=0` / `role=button` with the full description as `aria-label`.
 Legend counts prefectures per class (+ «χωρίς μέτρηση»). **PNG** (serialised SVG + canvas title,
-legend, source, after `document.fonts.ready`, in Source Serif 4 / IBM Plex Sans) and **CSV**
+legend, source, after `document.fonts.ready`, in IBM Plex Sans) and **CSV**
 (the 51 rows; in count mode: prefecture, seat, population, specialties with a site) work in
 both modes. Credits for OpenStreetMap (ODbL) and geoBoundaries (CC BY 4.0) under the map and
 in the PNG.

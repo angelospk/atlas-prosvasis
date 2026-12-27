@@ -422,9 +422,6 @@
 <svelte:head>
 	<title>Άτλας πρόσβασης · Δημόσια ιατρική φροντίδα, νομό προς νομό</title>
 	<meta name="description" content="Ανοιχτά δεδομένα από το e-ραντεβού: ποιες ειδικότητες καλύπτει η δημόσια ασφάλιση σε κάθε νομό, πόσο απέχουν και πόσο περιμένεις για ραντεβού." />
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" />
 </svelte:head>
 
 {#if !data}
@@ -434,7 +431,7 @@
   <a class="skip-link" href="#atlas-map">Μετάβαση στον χάρτη</a>
   <AtlasNav {data} selection={pendingSelection ?? selection} onChange={pickFromNav} onReset={reset} {updating} {activeSection} onNavigate={navigate} onHeightChange={publishBarHeight} />
   <main class="page">
-  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό.</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p>{#if missedSince.length}<p class="missed">Αποτυχία σάρωσης: {#each missedSince as f, i (f.id)}{i ? ', ' : ''}{fmtDay(f.id)} ({failureReasonText(f.reason)}){/each}. {missedSince.length === 1 ? 'Η ημέρα δεν μετράει' : 'Οι ημέρες δεν μετράνε'} ως μέτρηση.</p>{/if}</div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /></div></header>
+  <header class="top"><div class="intro"><h1>Δημόσια ιατρική φροντίδα, <span>νομό προς νομό</span></h1><p class="lede">Ανοιχτά δεδομένα από το e-ραντεβού του Υπουργείου Υγείας: πού βρίσκεις την ειδικότητα που σου καλύπτει η δημόσια ασφάλιση, πόσο απέχει και πόσες ημέρες μέχρι το πρώτο ραντεβού.</p><p class="edition"><strong>{data.prefectures.length} νομοί</strong><span aria-hidden="true">·</span><strong>{comparableSpecialties(data).length} ειδικότητες</strong><span class="scan"><span aria-hidden="true">·</span>σάρωση {fmtDateLong(data.scan.at)}</span></p>{#if missedSince.length}<p class="missed">Αποτυχία σάρωσης: {#each missedSince as f, i (f.id)}{i ? ', ' : ''}{fmtDay(f.id)} ({failureReasonText(f.reason)}){/each}. {missedSince.length === 1 ? 'Η ημέρα δεν μετράει' : 'Οι ημέρες δεν μετράνε'} ως μέτρηση.</p>{/if}</div><div class="art"><HeroConstellation {data} boundaries={page.boundaries} /><p>Κάθε κουκκίδα είναι η έδρα ενός νομού. Όσο μεγαλύτερη, τόσο περισσότερες ειδικότητες στο δημόσιο.</p></div></header>
 
 		<div class="results" aria-busy={updating}>
 			{#if scanNotice}<div class="frozen scan-unavailable" role="status"><p>{scanNotice}</p></div>{/if}
@@ -488,32 +485,33 @@
 {/if}
 
 <style>
-	.page { min-height: 100dvh; padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 4rem; display: grid; gap: 1.6rem; max-width: 1360px; margin: 0 auto; min-width: 0; }
-	.top { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:2.5rem; align-items:center; min-width:0; padding:.6rem 0 1.4rem; border-bottom:1px solid var(--line-2); }
-	.intro { display:grid; gap:.9rem; min-width:0; }
-	h1 { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.08; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-	h1 span { display:block; color: var(--accent); }
-	.edition { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .5rem; margin:0; font-size:.82rem; color:var(--ink-3); } .edition strong { color:var(--ink); font-weight:600; } .edition span { color:var(--line-2); } .edition .scan { color:inherit; white-space:nowrap; } .edition .scan > span { margin-right:.5rem; }
-	.art { justify-self:end; width:100%; max-width:250px; }
-	.lede { margin: 0; color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
-	.missed { margin: -0.35rem 0 0; font-size: 0.8rem; color: var(--urgent); text-wrap: pretty; }
-	.results { display: grid; gap: 3rem; min-width: 0; transition: opacity 120ms ease; }
-	.frozen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 0.9rem; border: 1px solid var(--line-2); border-left: 3px solid var(--accent); border-radius: var(--r-ctl); background: var(--card); }
-	.frozen p { margin: 0; font-size: 0.86rem; color: var(--ink-2); max-width: 72ch; }
+	.page { min-height: 100dvh; padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 4rem; display: grid; gap: 1.5rem; max-width: 1360px; margin: 0 auto; min-width: 0; }
+	.top { display:grid; gap:1.5rem; min-width:0; padding-bottom:1.5rem; }
+	.intro { display:grid; gap:1rem; align-content:center; min-width:0; }
+	h1 { font-size:clamp(2.25rem, 3.8vw, 3.375rem); line-height:1.05; text-wrap:balance; }
+	h1 span { display:block; }
+	.lede { margin:0; color:var(--ink-2); font-size:clamp(1rem, 1.4vw, 1.125rem); line-height:1.55; max-width:52ch; text-wrap:pretty; }
+	.edition { display:flex; flex-wrap:wrap; align-items:baseline; gap:0.25rem 0.5rem; margin:0; font-size:0.875rem; color:var(--ink-2); } .edition strong { color:var(--ink); font-weight:500; } .edition .scan { white-space:nowrap; } .edition .scan > span { margin-right:0.5rem; }
+	.missed { margin:-0.5rem 0 0; font-size:0.8125rem; color:var(--urgent); text-wrap:pretty; }
+	.art { display:grid; gap:0.5rem; min-width:0; } .art p { margin:0; font-size:0.8125rem; color:var(--ink-3); text-wrap:pretty; }
+	.results { display: grid; gap: 4rem; min-width: 0; transition: opacity 120ms ease; }
+	.frozen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line-2); border-left: 3px solid var(--accent); border-radius: var(--r-ctl); background: var(--card); }
+	.frozen p { margin: 0; font-size: 0.875rem; color: var(--ink-2); max-width: 72ch; }
 	.frozen strong { color: var(--ink); }
-	.frozen button { min-height: 40px; padding: 0 0.7rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--paper); color: var(--accent-d); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-	.frozen-loading { margin: 0; font-size: 0.86rem; color: var(--ink-2); }
+	.frozen button { min-height: 40px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--paper); color: var(--accent-d); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
+	.frozen-loading { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
 	.scan-unavailable { border-left-color: var(--urgent); }
 	.results[aria-busy='true'] { opacity: 0.72; }
 	.mapblock, .pair, .explorer { display: grid; gap: 1.5rem; align-items: start; min-width: 0; }
-	.point-map-panel { display: grid; gap: 0.65rem; min-width: 0; scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }
-	.point-map-panel h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }
+	.point-map-panel { display: grid; gap: 0.75rem; min-width: 0; scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }
+	.point-map-panel h2 { font-size: clamp(1.375rem, 2.4vw, 1.75rem); scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }
 	.point-map-controls { min-width: 0; }
-	.point-map-controls button { min-height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); padding: 0 0.8rem; font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+	.point-map-controls button { min-height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); padding: 0 0.75rem; font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 	.more { border-top: 1px solid var(--line); padding-top: 1rem; display: grid; gap: 2rem; min-width: 0; scroll-margin-top: calc(var(--atlas-bar-height, 0px) + 12px); }
 	.more:not([open]) { gap: 0; }
-	.more summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+	.more summary { cursor: pointer; font-weight: 500; font-size: 1.125rem; }
 	@media (min-width: 900px) {
+		.top { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:4rem; }
 		.mapblock { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr); }
 		.pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; }
 		.explorer { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.7fr); }
@@ -521,10 +519,8 @@
 		.mapblock .side, .pane.map { position: sticky; top: calc(var(--atlas-bar-height, 0px) + 12px); }
 	}
 	@media (max-width: 899px) {
-		.results { gap: 2rem; }
- /* Phone: the drawing sits small beside the title; the text runs full width below. */
- .top { grid-template-columns:minmax(0,1fr) 88px; grid-template-areas:'title art' 'lede lede' 'edition edition'; padding:.3rem 0 1rem; gap:.8rem; align-items:start; }
- .intro { display:contents; } h1 { grid-area:title; } .lede { grid-area:lede; } .edition { grid-area:edition; } .edition .scan { flex-basis:100%; } .edition .scan > span { display:none; } .art { grid-area:art; max-width:88px; }
-		.point-map-panel h2 { margin-top: 0.2rem; }
+		.results { gap: 3rem; }
+		.edition .scan { flex-basis:100%; } .edition .scan > span { display:none; }
+		.point-map-panel h2 { margin-top: 0.25rem; }
 	}
 </style>

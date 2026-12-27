@@ -25,10 +25,10 @@
 	const bars = $derived(gapBars(data));
 	const gapAxis = $derived(niceAxis(Math.max(1, ...bars.map((b) => b.missing.length))));
 	const covered = $derived(coreGaps(data).filter((g) => g.missing.length === 0).length);
-	const ROW = 40;
+	const ROW = 48;
 	const TOP = 22;
 	const gx = (v: number) => (v / gapAxis.max) * 88;
-	const gapH = $derived(TOP + bars.length * ROW + 4);
+	const gapH = $derived(TOP + bars.length * ROW);
 	const gapDesc = $derived(bars.map((b) => `${b.specialty.name}: ${b.missing.length} νομοί (${b.missing.length - b.declared} χωρίς δημόσιο ιατρείο, ${b.declared} με δηλωμένο)`).join('. '));
 
 	// ---- waits ----
@@ -51,6 +51,12 @@
 			<div class="lead">
 				<p class="big num">{fmtInt(flag.residents)}</p>
 				<p id={`${uid}-flag`} class="claim">κάτοικοι ζουν σε {flag.missing.length} από τους {total} νομούς όπου δεν βρήκαμε δημόσιο ηλεκτρονικό ραντεβού για {forSpecialty(flag.specialty.name)} {WINDOW_TEXT}.</p>
+				{#if flagInsight && (onMap || onDetail)}
+					<div class="actions">
+						{#if onMap}<button type="button" class="primary" aria-describedby={`${uid}-flag`} onclick={() => onMap!(flagInsight)}>Φόρτωσε στον χάρτη</button>{/if}
+						{#if onDetail}<button type="button" aria-describedby={`${uid}-flag`} onclick={() => onDetail!(flagInsight)}>Δες αναλυτικά</button>{/if}
+					</div>
+				{/if}
 			</div>
 			<div class="split">
 				<ul>
@@ -58,12 +64,6 @@
 					{#if flag.declared > 0}<li><b class="num">{flag.declared}</b><span>με δηλωμένο δημόσιο ιατρείο, αλλά χωρίς ελεύθερο ηλεκτρονικό ραντεβού</span></li>{/if}
 				</ul>
 				<p class="period">Περίοδος: σαρώσεις {windowStart} έως {scanDate} ({OFFER_WINDOW_DAYS} ημέρες) · ΕΣΥ + ΠΦΥ · κάτοικοι ΕΛΣΤΑΤ {data.populationYear}</p>
-				{#if flagInsight && (onMap || onDetail)}
-					<div class="actions">
-						{#if onMap}<button type="button" class="primary" aria-describedby={`${uid}-flag`} onclick={() => onMap!(flagInsight)}>Φόρτωσε στον χάρτη</button>{/if}
-						{#if onDetail}<button type="button" aria-describedby={`${uid}-flag`} onclick={() => onDetail!(flagInsight)}>Δες αναλυτικά</button>{/if}
-					</div>
-				{/if}
 			</div>
 		</article>
 	{/if}
@@ -92,9 +92,9 @@
 						{@const y = TOP + i * ROW}
 						{@const n = b.missing.length - b.declared}
 						<text class="label" class:hl={b.specialty.id === flag?.specialty.id} x="0" y={y + 13}>{b.specialty.name}</text>
-						{#if n > 0}<rect class="none" x="0" y={y + 19} width={`${gx(n)}%`} height="12" />{/if}
-						{#if b.declared > 0}<rect x={`${gx(n)}%`} y={y + 19} width={`${gx(b.declared)}%`} height="12" fill={`url(#${uid}-decl)`} stroke="#5894b8" stroke-width="1" />{/if}
-						<text class="value" x={`${gx(b.missing.length)}%`} dx="6" y={y + 29}>{b.missing.length}</text>
+						{#if n > 0}<rect class="none" x="0" y={y + 20} width={`${gx(n)}%`} height="16" />{/if}
+						{#if b.declared > 0}<rect x={`${gx(n)}%`} y={y + 20} width={`${gx(b.declared)}%`} height="16" fill={`url(#${uid}-decl)`} stroke="#5894b8" stroke-width="1" />{/if}
+						<text class="value" x={`${gx(b.missing.length)}%`} dx="8" y={y + 32}>{b.missing.length}</text>
 					{/each}
 				</svg>
 				<ul class="legend">
@@ -115,7 +115,7 @@
 			{#if pairs.length}
 				<ul class="legend">
 					<li><svg width="12" height="12" aria-hidden="true"><circle class="pub" cx="6" cy="6" r="5" /></svg>Δημόσιο (ΕΣΥ + ΠΦΥ)</li>
-					<li><svg width="12" height="12" aria-hidden="true"><rect class="oth" x="1.5" y="1.5" width="9" height="9" /></svg>ΕΟΠΥΥ και ιδιώτες</li>
+					<li><svg width="12" height="12" aria-hidden="true"><rect class="oth" x="2" y="2" width="8" height="8" /></svg>ΕΟΠΥΥ και ιδιώτες</li>
 				</ul>
 				<svg width="100%" height={waitH} role="img" aria-labelledby={`${uid}-wt ${uid}-wd`}>
 					<title id={`${uid}-wt`}>Διάμεσες ημέρες ως το πρώτο ραντεβού, δημόσιο και ΕΟΠΥΥ ή ιδιώτες, σάρωση {scanDate}</title>
@@ -151,53 +151,53 @@
 </section>
 
 <style>
-	.obs { display: grid; gap: 1rem; min-width: 0; }
-	h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); text-wrap: balance; }
-	.flag { display: grid; gap: 1rem 2.5rem; padding: 1.1rem 1.2rem 1.2rem; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--r-box); min-width: 0; }
-	.lead { display: grid; gap: 0.35rem; align-content: start; }
-	.big { margin: 0; font-size: clamp(2.5rem, 6vw, 3.6rem); line-height: 1; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
-	.claim { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.35; color: var(--ink); max-width: 40ch; text-wrap: pretty; }
-	.split { display: grid; gap: 0.7rem; align-content: start; min-width: 0; }
+	.obs { display: grid; gap: 1.5rem; min-width: 0; }
+	h2 { font-size: clamp(1.375rem, 2.4vw, 1.75rem); text-wrap: balance; }
+	.flag { display: grid; gap: 1.5rem 4rem; padding-bottom: 1rem; min-width: 0; }
+	.lead { display: grid; gap: 0.75rem; align-content: start; }
+	.big { margin: 0; font-size: clamp(3rem, 6.6vw, 5.5rem); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+	.claim { margin: 0; font-size: clamp(1.125rem, 1.6vw, 1.25rem); line-height: 1.4; color: var(--ink); max-width: 46ch; text-wrap: pretty; }
+	.split { display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
 	.split ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-	.split li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.6rem; align-items: baseline; font-size: 0.92rem; color: var(--ink-2); }
-	.split b { font-size: 1.6rem; font-weight: 600; color: var(--urgent); text-align: right; line-height: 1; }
-	.period { margin: 0; font-size: 0.78rem; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 0.6rem; }
-	.actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-	.actions button { min-height: 40px; padding: 0 0.8rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--accent-d); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+	.split li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; font-size: 0.875rem; color: var(--ink-2); }
+	.split b { font-size: 1.5rem; font-weight: 500; color: var(--urgent); text-align: right; line-height: 1; }
+	.period { margin: 0; font-size: 0.8125rem; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 0.5rem; }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+	.actions button { min-height: 40px; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--accent-d); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 	.actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 	.actions button.primary:hover { background: var(--accent-d); }
-	.actions button:not(.primary) { border-color: transparent; background: none; padding: 0 0.4rem; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+	.actions button:not(.primary) { border-color: transparent; background: none; padding: 0 0.5rem; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 	.actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.charts { display: grid; gap: 1rem; min-width: 0; }
-	.chart { margin: 0; display: grid; gap: 0.7rem; align-content: start; padding: 1rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-box); min-width: 0; }
-	h3 { margin: 0; font: 600 1.05rem var(--sans); color: var(--ink); }
-	.sub { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--ink-3); text-wrap: pretty; }
+	.chart { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-box); min-width: 0; }
+	h3 { margin: 0; font: 500 1.125rem var(--sans); color: var(--ink); }
+	.sub { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--ink-3); text-wrap: pretty; }
 	svg { display: block; overflow: visible; }
 	.grid { stroke: var(--paper-2); stroke-width: 1; }
 	.tick { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
 	.label { font-size: 13px; font-weight: 500; fill: var(--ink); }
-	.label.hl { font-weight: 700; }
-	.value { font-size: 12px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+	.label.hl { font-weight: 600; }
+	.value { font-size: 12px; font-weight: 500; fill: var(--ink); font-variant-numeric: tabular-nums; }
 	.none { fill: var(--urgent); }
 	.vals text { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
 	.pub { fill: var(--accent); }
 	.pub.mark { stroke: var(--card); stroke-width: 1.5; }
-	.oth { fill: var(--warn); }
+	/* Hollow square, as in every other mark of the atlas: the public circle leads. */
+	.oth { fill: var(--card); stroke: var(--ink-2); stroke-width: 1.5; }
 	.link { stroke: var(--line-2); stroke-width: 3; stroke-linecap: round; }
-	.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.78rem; color: var(--ink-2); }
-	.legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+	.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.8125rem; color: var(--ink-2); }
+	.legend li { display: inline-flex; align-items: center; gap: 0.5rem; }
 	.sw { display: inline-block; width: 16px; height: 11px; border-radius: 2px; }
 	.sw.none { background: var(--urgent); }
 	.sw.decl { border: 1px solid #5894b8; background: repeating-linear-gradient(-45deg, #edf3f6 0 2px, #5894b8 2px 4px); }
-	.conclusion { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--ink); border-top: 1px solid var(--line); padding-top: 0.6rem; text-wrap: pretty; }
+	.conclusion { margin: auto 0 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink); border-top: 1px solid var(--line); padding-top: 0.5rem; text-wrap: pretty; }
 	.num { font-variant-numeric: tabular-nums; }
 	@media (min-width: 900px) {
-		.flag { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+		.flag { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; }
 		.split { border-left: 1px solid var(--line); padding-left: 2rem; }
 		.charts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 	}
 	@media (max-width: 600px) {
-		.flag { padding: 0.95rem 0.9rem 1rem; }
-		.chart { padding: 0.9rem 0.85rem; }
+		.chart { padding: 1rem 0.75rem; }
 	}
 </style>

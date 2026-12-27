@@ -98,36 +98,36 @@
 <style>
 	.changes {
 		display: grid;
-		gap: 0.7rem;
+		gap: 0.75rem;
 	}
 	h2 {
 		font-size: clamp(1.1rem, 1.8vw, 1.3rem);
 	}
 	.sub {
-		margin: 0.3rem 0 0;
-		font-size: 0.84rem;
+		margin: 0.25rem 0 0;
+		font-size: 0.8125rem;
 		color: var(--ink-3);
 		max-width: 70ch;
 		font-variant-numeric: tabular-nums;
 	}
 	.strong {
 		color: var(--ink);
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.empty {
-		margin: 0.2rem 0;
+		margin: 0.25rem 0;
 		color: var(--ink-3);
 	}
 	.key {
 		display: flex;
-		gap: 1.2rem;
-		font-size: 0.76rem;
+		gap: 1.25rem;
+		font-size: 0.75rem;
 		color: var(--ink-2);
 	}
 	.key span {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
 	.sw {
 		display: inline-block;
@@ -156,14 +156,14 @@
 		grid-template-columns: 8.5rem minmax(0, 1fr) auto;
 		gap: 1rem;
 		align-items: center;
-		padding: 0.55rem 0.3rem;
+		padding: 0.5rem 0.25rem;
 		cursor: pointer;
 	}
 	summary::-webkit-details-marker {
 		display: none;
 	}
 	.when {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		white-space: nowrap;
 	}
 	.pair {
@@ -174,7 +174,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 2.6rem;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 		height: 12px;
 	}
 	.bar .fill {
@@ -190,7 +190,7 @@
 		background: var(--ink-2);
 	}
 	.bar .n {
-		font-size: 0.86rem;
+		font-size: 0.875rem;
 		line-height: 1;
 		text-align: right;
 	}
@@ -200,13 +200,13 @@
 	.ncnote {
 		display: inline-block;
 		padding: 0 6px;
-		border-radius: 3px;
-		font-size: 0.78rem;
+		border-radius: 4px;
+		font-size: 0.8125rem;
 		color: var(--ink-2);
 		justify-self: start;
 	}
 	.more {
-		font-size: 0.78rem;
+		font-size: 0.8125rem;
 		color: var(--accent-d);
 		font-weight: 500;
 		text-decoration: underline;
@@ -217,19 +217,19 @@
 		color: var(--ink-3);
 	}
 	.body {
-		padding: 0.2rem 0.3rem 0.9rem;
+		padding: 0.25rem 0.25rem 1rem;
 		display: grid;
-		gap: 0.8rem;
+		gap: 0.75rem;
 	}
 	.group h3 {
 		font-family: var(--sans);
-		font-size: 0.8rem;
-		font-weight: 600;
+		font-size: 0.8125rem;
+		font-weight: 500;
 		color: var(--ink-2);
 		display: flex;
 		align-items: center;
-		gap: 0.45rem;
-		margin-bottom: 0.4rem;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
 	}
 	.group h3 .n {
 		color: var(--ink-3);
@@ -240,31 +240,31 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: 0.3rem;
+		gap: 0.25rem;
 	}
 	li {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
 		column-gap: 0.5rem;
 		align-items: baseline;
-		font-size: 0.88rem;
+		font-size: 0.875rem;
 	}
 	.iname {
 		font-weight: 500;
 	}
 	.imeta {
 		grid-column: 2;
-		font-size: 0.76rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 	.note {
 		margin: 0;
-		font-size: 0.8rem;
+		font-size: 0.8125rem;
 		color: var(--ink-3);
 	}
 	.foot {
 		margin: 0;
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 	@media (max-width: 600px) {
@@ -273,7 +273,7 @@
 			grid-template-areas:
 				'when more'
 				'pair pair';
-			row-gap: 0.4rem;
+			row-gap: 0.5rem;
 		}
 		.when {
 			grid-area: when;

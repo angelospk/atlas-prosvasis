@@ -59,8 +59,8 @@
 	.notice {
 		border-top: 1px solid var(--line);
 		border-bottom: 1px solid var(--line);
-		padding: 0.55rem 0;
-		font-size: 0.86rem;
+		padding: 0.5rem 0;
+		font-size: 0.875rem;
 		color: var(--ink-2);
 	}
 	summary {
@@ -79,7 +79,7 @@
 	}
 	.strong {
 		color: var(--ink);
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.num {
 		font-variant-numeric: tabular-nums;
@@ -99,21 +99,21 @@
 		text-decoration-color: var(--accent);
 	}
 	.caveats {
-		margin: 0.7rem 0 0.2rem;
-		padding: 0 0 0 1.1rem;
+		margin: 0.75rem 0 0.25rem;
+		padding: 0 0 0 1rem;
 		display: grid;
-		gap: 0.35rem;
+		gap: 0.25rem;
 		max-width: 70ch;
 		line-height: 1.45;
 	}
 	.caveats b {
 		color: var(--ink);
-		font-weight: 600;
+		font-weight: 500;
 	}
 	@media (max-width: 600px) {
 		summary {
 			flex-direction: column;
-			gap: 0.2rem;
+			gap: 0.25rem;
 		}
 	}
 </style>

@@ -196,7 +196,7 @@
 <style>
 	.method {
 		border-top: 1px solid var(--line);
-		padding: 0.6rem 0;
+		padding: 0.5rem 0;
 		color: var(--ink-2);
 	}
 	summary {
@@ -211,17 +211,17 @@
 		display: none;
 	}
 	.t {
-		font-family: var(--serif);
-		font-size: 1.05rem;
-		font-weight: 600;
+		font-family: var(--sans);
+		font-size: 1.125rem;
+		font-weight: 500;
 		color: var(--ink);
 	}
 	.s {
-		font-size: 0.84rem;
+		font-size: 0.8125rem;
 		color: var(--ink-3);
 	}
 	.more {
-		font-size: 0.82rem;
+		font-size: 0.8125rem;
 		color: var(--accent-d);
 		font-weight: 500;
 		text-decoration: underline;
@@ -233,21 +233,21 @@
 	}
 	.cases {
 		margin: 0;
-		padding-left: 1.1rem;
+		padding-left: 1rem;
 		display: grid;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 	.body {
 		display: grid;
-		gap: 0.9rem;
-		padding: 0.9rem 0 0.3rem;
-		font-size: 0.9rem;
+		gap: 1rem;
+		padding: 1rem 0 0.25rem;
+		font-size: 0.875rem;
 		line-height: 1.5;
 	}
 	h3 {
 		font-family: var(--sans);
-		font-size: 0.8rem;
-		font-weight: 600;
+		font-size: 0.8125rem;
+		font-weight: 500;
 		color: var(--ink);
 		margin-bottom: 0.25rem;
 	}
@@ -255,37 +255,37 @@
 		margin: 0;
 	}
 	p + p {
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 	}
 	.strong {
 		color: var(--ink);
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.num {
 		font-variant-numeric: tabular-nums;
 	}
 	.scans {
 		list-style: none;
-		margin: 0.5rem 0 0.3rem;
+		margin: 0.5rem 0 0.25rem;
 		padding: 0;
 		display: grid;
-		gap: 0.15rem;
+		gap: 0.125rem;
 	}
 	.scans li {
 		display: grid;
 		grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-		gap: 0.8rem;
-		font-size: 0.84rem;
+		gap: 0.75rem;
+		font-size: 0.8125rem;
 	}
 	.inc {
 		color: var(--warn);
 	}
 	.muted {
 		color: var(--ink-3);
-		font-size: 0.82rem;
+		font-size: 0.8125rem;
 	}
 	.version {
-		font-size: 0.76rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 	@media (max-width: 600px) {

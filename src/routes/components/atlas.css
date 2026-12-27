@@ -1,4 +1,4 @@
-/* Atlas theme: the same warm paper, one ink and one pine accent as /doctor, declared once
+/* Atlas theme: sea paper, one ink and one blue accent, declared once
    on the `.atlas` root. Components only use the variables. Shared marks (sector squares,
    hatching, Leaflet pins) live here because Leaflet injects its HTML outside any component
    scope and the same mark must look identical in list, map, matrix and panel. */
@@ -19,11 +19,10 @@
 	--urgent-soft: #f7e8dc;
 	--warn: #7a5410;
 	--warn-soft: #f3e9d2;
-	--shadow: 0 1px 2px rgba(60, 45, 20, 0.06), 0 8px 20px -14px rgba(60, 45, 20, 0.22);
-	--serif: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+	--shadow: 0 1px 2px rgba(21, 44, 59, 0.06), 0 8px 24px rgba(21, 44, 59, 0.08);
 	--sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
 	--r-ctl: 8px;
-	--r-box: 14px;
+	--r-box: 12px;
 	--hatch: repeating-linear-gradient(
 		-45deg,
 		transparent 0 3px,
@@ -105,28 +104,36 @@
 }
 
 /* A heading with its open-data mark (DataLinks) beside it. */
+/* Inline, so the mark follows the last word when the heading wraps. */
 .atlas .h2row {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0.25rem;
+	line-height: 1.15;
+}
+.atlas .h2row > .data-links {
+	margin-block: -0.25rem;
+}
+.atlas .h2row > :is(h2, h3) {
+	display: inline;
+	margin-right: 0.25rem;
 }
 
-/* Headings: Source Serif 4, upright, 600. Everything else, numbers included, is IBM Plex Sans. */
+/* One family. Headings lead by size, not by weight. */
 .atlas h1,
 .atlas h2,
 .atlas h3,
 .atlas h4 {
-	font-family: var(--serif);
-	font-weight: 600;
+	font-family: var(--sans);
+	font-weight: 500;
 	font-style: normal;
-	letter-spacing: -0.01em;
 	line-height: 1.15;
 	margin: 0;
 	text-wrap: balance;
 }
 .atlas h1 {
-	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.atlas strong,
+.atlas b {
+	font-weight: 600;
 }
 
 .atlas .num {
@@ -250,10 +257,10 @@
 	border: 1.5px solid #405c6e;
 	color: #152c3b;
 	font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-	font-size: 0.72rem;
-	font-weight: 600;
+	font-size: 0.75rem;
+	font-weight: 500;
 	font-variant-numeric: tabular-nums;
-	box-shadow: 0 1px 2px rgba(60, 45, 20, 0.15);
+	box-shadow: 0 1px 2px rgba(21, 44, 59, 0.12);
 }
 
 .atlas-km {
@@ -262,7 +269,7 @@
 	border-radius: 4px;
 	color: #152c3b;
 	font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-	font-size: 0.78rem;
+	font-size: 0.8125rem;
 	font-variant-numeric: tabular-nums;
 	padding: 2px 6px;
 	box-shadow: none;
@@ -272,18 +279,18 @@
 	display: none;
 }
 
-/* Tiles softened to sit on the paper; popups and attribution in the palette. */
+/* Tiles close to grey, so the points lead; popups and attribution in the palette. */
 .atlas .leaflet-tile-pane {
-	filter: saturate(0.55) sepia(0.14) brightness(1.03);
+	filter: saturate(0.25) contrast(0.9) brightness(1.06);
 }
 .atlas .leaflet-container {
 	font-family: var(--sans);
 	background: var(--paper-2);
 }
 .atlas .leaflet-control-attribution {
-	background: rgba(255, 252, 247, 0.85);
+	background: rgba(255, 255, 255, 0.85);
 	color: var(--ink-3);
-	font-size: 0.66rem;
+	font-size: 0.75rem;
 }
 .atlas .leaflet-control-attribution a {
 	color: var(--ink-2);
@@ -305,7 +312,6 @@
 	}
 }
 
-.atlas.site { background-image:radial-gradient(#9fb7c52e .8px,transparent .8px); background-size:12px 12px; }
 .atlas .skip-link { position:fixed; top:-100px; left:1rem; z-index:100; background:white; padding:1rem; }
 .atlas .skip-link:focus { top:.5rem; }
 .atlas button { transition:background-color .15s,color .15s,border-color .15s; }

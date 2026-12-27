@@ -40,13 +40,10 @@
 <svelte:head>
 	<title>Ανοιχτά δεδομένα · Άτλας πρόσβασης</title>
 	<meta name="description" content="Οι πίνακες του Άτλαντα πρόσβασης ως αρχεία CSV και JSON: κάλυψη ανά νομό και ειδικότητα, δημόσια σημεία, αναμονές, λάθος θέσεις, εβδομαδιαίες σαρώσεις. Άδεια CC BY 4.0." />
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" />
 </svelte:head>
 
 <div class="atlas data-page">
-	<header class="bar"><a class="back" href="/"><AtlasMark size={26} /><span>Άτλας πρόσβασης</span></a></header>
+	<header class="bar"><div class="inner"><a class="back" href="/"><AtlasMark size={32} /><span>Άτλας πρόσβασης</span></a></div></header>
 	<main class="page">
 		<header class="top">
 			<h1>Ανοιχτά δεδομένα</h1>
@@ -63,6 +60,7 @@
 			{/if}
 		</header>
 
+		<div class="body">
 		{#if !data}
 			<p>Δεν υπάρχει ακόμη σάρωση.</p>
 		{:else}
@@ -144,7 +142,8 @@
 				{/each}
 			</section>
 		{/if}
-		<AtlasFooter />
+		</div>
+		<div class="foot"><AtlasFooter /></div>
 	</main>
 </div>
 
@@ -158,48 +157,90 @@
 		background: var(--accent-d);
 		color: white;
 	}
+	/* Same frame as the home page, so the mark stays put between the two. */
+	.inner,
+	.page {
+		max-width: 1360px;
+		margin: 0 auto;
+		padding-inline: clamp(1rem, 4vw, 2rem);
+	}
 	.back {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.75rem;
 		min-height: 56px;
-		padding: 0 clamp(1rem, 4vw, 2.5rem);
 		color: white;
 		font-weight: 500;
 	}
 	.page {
-		max-width: 920px;
-		margin: auto;
-		padding: 2rem clamp(1rem, 4vw, 2.5rem) 2rem;
+		padding-block: clamp(1.5rem, 4vw, 3rem) 2rem;
 		display: grid;
-		gap: 1.6rem;
+		gap: 2rem;
+	}
+	.body {
+		display: grid;
+		gap: 2rem;
+		align-content: start;
+		min-width: 0;
+	}
+	@media (min-width: 1000px) {
+		/* What it is stays on the left while the files scroll on the right. */
+		.page {
+			grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+			gap: 3rem 4rem;
+		}
+		.top {
+			position: sticky;
+			top: 3rem;
+			align-self: start;
+		}
+		.foot {
+			grid-column: 1 / -1;
+		}
 	}
 	h1 {
-		font-size: clamp(2rem, 5vw, 2.8rem);
+		font-size: clamp(2.25rem, 4vw, 3rem);
 	}
 	h2 {
-		font-size: clamp(1.15rem, 2vw, 1.35rem);
+		font-size: 1.25rem;
 	}
 	.lede {
-		font-size: 1.05rem;
-		margin: 0.6rem 0 0;
+		font-size: 1.125rem;
+		line-height: 1.5;
+		margin: 1rem 0 0;
 		max-width: 60ch;
+	}
+	.meta a,
+	.how li a {
+		text-decoration: underline;
+		text-decoration-color: var(--line-2);
+		text-underline-offset: 3px;
+	}
+	.meta a:hover,
+	.how li a:hover {
+		text-decoration-color: var(--accent);
 	}
 	.meta,
 	.note {
 		color: var(--ink-2);
-		font-size: 0.86rem;
+		font-size: 0.875rem;
 	}
 	.meta {
-		margin: 0.5rem 0 0;
+		margin: 1rem 0 0;
 	}
 	.how,
-	.sets li,
+	.sets,
 	.off {
 		background: var(--card);
 		border: 1px solid var(--line);
-		border-radius: 10px;
-		padding: 1rem 1.1rem;
+		border-radius: var(--r-box);
+	}
+	.how,
+	.off {
+		padding: 1.25rem;
+	}
+	.how ul {
+		padding-left: 1.25rem;
 	}
 	.how p,
 	.how ul {
@@ -210,11 +251,11 @@
 	}
 	pre {
 		margin: 0.5rem 0;
-		padding: 0.6rem 0.8rem;
+		padding: 0.5rem 0.75rem;
 		background: var(--paper);
-		border-radius: 6px;
+		border-radius: var(--r-ctl);
 		overflow-x: auto;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 	code {
 		font-size: 0.85em;
@@ -228,21 +269,21 @@
 		top: 0;
 		z-index: 5;
 		background: var(--paper);
-		padding: 0.6rem 0;
+		padding: 0.5rem 0;
 	}
 	.pick label {
 		display: grid;
-		gap: 0.2rem;
-		font-size: 0.82rem;
+		gap: 0.25rem;
+		font-size: 0.8125rem;
 		color: var(--ink-2);
 	}
 	.pick select {
 		font: inherit;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		color: var(--ink);
-		padding: 0.35rem 0.5rem;
+		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--line-2);
-		border-radius: 6px;
+		border-radius: var(--r-ctl);
 		background: var(--card);
 		min-width: 12rem;
 	}
@@ -254,25 +295,32 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		display: grid;
-		gap: 0.8rem;
 	}
 	.sets li {
-		scroll-margin-top: 7rem;
+		padding: 1rem 1.25rem 0.25rem;
+		scroll-margin-top: 8rem;
+	}
+	.sets summary {
+		line-height: 44px;
+	}
+	.sets details[open] {
+		padding-bottom: 0.75rem;
+	}
+	.sets li + li {
+		border-top: 1px solid var(--line);
 	}
 	.sets li:target {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 2px var(--accent-soft);
+		background: var(--accent-soft);
 	}
 	.head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.8rem;
+		gap: 0.75rem;
 		flex-wrap: wrap;
 	}
 	.sets p {
-		margin: 0.4rem 0;
+		margin: 0.5rem 0 0;
 		color: var(--ink-2);
 	}
 	.scope {
@@ -281,47 +329,55 @@
 	}
 	.fmt {
 		display: flex;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
 	.fmt a {
-		padding: 0.3rem 0.8rem;
+		display: inline-flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 0 0.75rem;
 		border: 1px solid var(--line-2);
-		border-radius: 6px;
-		font-weight: 600;
-		font-size: 0.85rem;
+		border-radius: var(--r-ctl);
+		font-weight: 500;
+		font-size: 0.8125rem;
 		color: var(--accent-d);
+	}
+	@media (pointer: coarse) {
+		.fmt a {
+			min-height: 44px;
+		}
 	}
 	.fmt a:hover {
 		background: var(--accent-soft);
 	}
 	summary {
 		cursor: pointer;
-		font-size: 0.86rem;
+		font-size: 0.875rem;
 		color: var(--ink-2);
 	}
 	dl {
 		display: grid;
 		grid-template-columns: max-content 1fr;
-		gap: 0.25rem 0.8rem;
+		gap: 0.25rem 0.75rem;
 		margin: 0.5rem 0 0;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 	}
 	dd {
 		margin: 0;
 		color: var(--ink-2);
 	}
 	.off p {
-		margin: 0.5rem 0 0.8rem;
+		margin: 0.5rem 0 0.75rem;
 		color: var(--ink-2);
 	}
 	.off details {
 		border-top: 1px solid var(--line);
-		padding: 0.45rem 0;
+		padding: 0.5rem 0;
 	}
 	.off summary {
 		display: flex;
 		justify-content: space-between;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		color: var(--ink);
 	}
 	.off .n {
@@ -332,24 +388,24 @@
 		width: 100%;
 		border-collapse: collapse;
 		margin-top: 0.5rem;
-		font-size: 0.84rem;
+		font-size: 0.8125rem;
 	}
 	th {
 		text-align: left;
 		font-weight: 500;
 		color: var(--ink-3);
 		border-bottom: 1px solid var(--line);
-		padding: 0.3rem 0.4rem;
+		padding: 0.25rem 0.5rem;
 	}
 	td {
-		padding: 0.35rem 0.4rem;
+		padding: 0.25rem 0.5rem;
 		border-bottom: 1px solid var(--paper-2);
 		vertical-align: top;
 	}
 	.city {
 		display: block;
 		color: var(--ink-3);
-		font-size: 0.78rem;
+		font-size: 0.8125rem;
 	}
 	#specialties,
 	#prefectures,
@@ -369,11 +425,11 @@
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			border-bottom: 1px solid var(--paper-2);
-			padding: 0.3rem 0;
+			padding: 0.25rem 0;
 		}
 		table td {
 			border: 0;
-			padding: 0.1rem 0.4rem;
+			padding: 0.125rem 0.5rem;
 		}
 		table td:first-child {
 			grid-column: 1 / -1;

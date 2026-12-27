@@ -45,15 +45,15 @@
 {/if}
 
 <style>
-	.sel-changes { display: grid; gap: 0.55rem; margin-top: 1rem; padding: 0.8rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 0.82rem; }
-	h3 { margin: 0; font: 600 0.88rem var(--sans); color: var(--ink); }
-	h4 { margin: 0 0 0.25rem; font: 600 0.76rem var(--sans); color: var(--ink-2); }
+	.sel-changes { display: grid; gap: 0.5rem; margin-top: 1rem; padding: 0.75rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-box); font-size: 0.8125rem; }
+	h3 { margin: 0; font: 500 0.875rem var(--sans); color: var(--ink); }
+	h4 { margin: 0 0 0.25rem; font: 500 0.75rem var(--sans); color: var(--ink-2); }
 	.n { color: var(--ink-3); font-weight: 500; }
 	.added h4::before { content: '+ '; color: var(--accent-d); }
 	.removed h4::before { content: '− '; color: var(--urgent); }
-	ul { display: grid; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+	ul { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
 	li { overflow-wrap: anywhere; line-height: 1.3; }
 	.none, .rest, .note { margin: 0; color: var(--ink-3); }
-	.note { font-size: 0.74rem; }
-	.toggle { justify-self: start; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font: inherit; font-size: 0.78rem; font-weight: 500; cursor: pointer; }
+	.note { font-size: 0.75rem; }
+	.toggle { justify-self: start; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 </style>

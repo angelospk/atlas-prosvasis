@@ -311,7 +311,7 @@
 	.mapwrap {
 		margin: 0;
 		display: grid;
-		gap: 0.45rem;
+		gap: 0.5rem;
 	}
 	.stage {
 		position: relative;
@@ -325,7 +325,7 @@
 		z-index: 1;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 		min-height: 36px;
 		padding: 0 0.75rem;
 		border: 1px solid var(--line-2);
@@ -333,8 +333,8 @@
 		background: var(--card);
 		color: var(--ink);
 		font: inherit;
-		font-size: 0.82rem;
-		font-weight: 600;
+		font-size: 0.8125rem;
+		font-weight: 500;
 		box-shadow: var(--shadow);
 		cursor: pointer;
 	}
@@ -351,7 +351,7 @@
 		min-width: 0;
 		max-width: 100%;
 		border: 1px solid var(--line);
-		border-radius: 10px;
+		border-radius: var(--r-box);
 		overflow: hidden;
 		z-index: 0;
 		background: var(--paper-2);
@@ -365,14 +365,14 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.3rem 1rem;
-		font-size: 0.76rem;
+		gap: 0.25rem 1rem;
+		font-size: 0.75rem;
 		color: var(--ink-2);
 	}
 	.lg {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 	.lg.dim {
 		opacity: 0.45;
