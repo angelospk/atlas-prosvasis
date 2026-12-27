@@ -18,6 +18,7 @@ import {
 } from './datasets';
 import { insights } from '../../routes/components/insights';
 import { CORE } from '../../routes/components/observatory';
+import { atlasValidationErrors, historyValidationErrors } from './validate';
 
 const cell = (prefectureId: number, specialtyId: number, esy: number, pfy: number, priv: number, reg = 0) => ({
 	prefectureId,
@@ -86,6 +87,21 @@ const report: AtlasReport = {
 };
 
 const ids = DATASETS.map((d) => d.id);
+
+describe('static data contracts', () => {
+	it('accepts the checked-in atlas and frozen history files', () => {
+		const atlas = JSON.parse(readFileSync(new URL('../../../static/atlas.json', import.meta.url), 'utf8')) as unknown;
+		const history = JSON.parse(readFileSync(new URL('../../../static/history.json', import.meta.url), 'utf8')) as unknown;
+		expect(atlasValidationErrors(atlas)).toEqual([]);
+		expect(historyValidationErrors(history)).toEqual([]);
+	});
+
+	it('reports a broken provider contract with a useful path', () => {
+		const errors = atlasValidationErrors({ providers: [{ id: 1, sector: 'unknown' }] });
+		expect(errors).toContain('atlas.scan is missing');
+		expect(errors).toContain('atlas.providers[0] has invalid id or sector');
+	});
+});
 
 describe('open data: paths', () => {
 	it('lists the nine datasets, each with a Greek title and a description per column', () => {

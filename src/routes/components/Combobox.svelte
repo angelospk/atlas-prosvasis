@@ -9,8 +9,8 @@
 </script>
 
 <script lang="ts">
-	// A searchable single-value picker (ARIA combobox: input + listbox). Shared by the
-	// SelectionBar and ExplorerControls. Controlled: the chosen id comes in as `value`, every
+	// A searchable single-value picker (ARIA combobox: input + listbox). Used by the
+	// SelectionBar. Controlled: the chosen id comes in as `value`, every
 	// pick goes out through `onPick`; only the open state, the query and the cursor live here.
 	import { fold } from './format';
 

@@ -18,151 +18,23 @@ import type {
 	Specialty
 } from '$lib/atlas/types';
 import { SECTORS } from '$lib/atlas/types';
+import { toCsv } from '$lib/atlas/csv';
+import { haversineKm } from '$lib/atlas/geo';
+import { parseDay } from '$lib/atlas/dates';
+export { toCsv, type CsvValue } from '$lib/atlas/csv';
+export { haversineKm } from '$lib/atlas/geo';
+export { parseDay } from '$lib/atlas/dates';
 
-/** Short sector names for marks and chips (the long ones live in SECTOR_LABEL). */
-export const SECTOR_SHORT: Record<Sector, string> = {
-	esy: 'ΕΣΥ',
-	pfy: 'ΠΦΥ',
-	eopyy: 'ΕΟΠΥΥ',
-	private: 'Ιδιώτες'
-};
-
-export const METRIC_LABEL: Record<Metric, string> = {
-	count: 'Σημεία',
-	per100k: 'Ανά 100 χιλ.',
-	nearestKm: 'Πλησιέστερος',
-	earliestDate: 'Πρώτο ραντεβού'
-};
-
-export const METRICS: Metric[] = ['count', 'per100k', 'nearestKm', 'earliestDate'];
-
-// ---------- text ----------
-
-/** «ΚΑΡΔΙΟΛΟΓΟΣ» → «Καρδιολόγος». Greek-aware; keeps a capital after «/», «-», quotes. */
-export function titleCase(s: string): string {
-	// Already cased («Ιατρική της εργασίας», «Έβρος»): leave it; only SHOUTING is recased.
-	if (/\p{Ll}/u.test(s)) return s.replace(/\s+/g, ' ').trim();
-	return s
-		.toLocaleLowerCase('el-GR')
-		.replace(/\s+/g, ' ')
-		.trim()
-		.replace(/(^|[\s«("'/-])(\p{Ll})/gu, (_: string, p: string, c: string) => p + c.toUpperCase()) // not el-GR: it drops the accent («έ» → «Ε»)
-		// A final sigma inside a lower-cased word: «ΓΕΝΙΚΟΣ» → «Γενικοσ» → «Γενικός».
-		.replace(/σ(?=[\s.,;:)»"']|$)/gu, 'ς');
-}
-
-/** Accent-/case-insensitive key for searching Greek names. */
-export function fold(s: string): string {
-	return s
-		.normalize('NFD')
-		.replace(/[̀-ͯ]/g, '')
-		.toLocaleLowerCase('el-GR')
-		.replace(/ς/g, 'σ');
-}
-
-// ---------- periods and comparable specialties ----------
-
-/** A site offers a specialty when it was listed for it in a scan of the last 28 days (the
- *  coverage basis of cells, counts and gaps). Dates and «bookable» come from the latest scan. */
-export const OFFER_WINDOW_DAYS = 28;
-/** The period every 28-day count names, so it never reads as today's availability. */
-export const WINDOW_TEXT = `τις τελευταίες ${OFFER_WINDOW_DAYS} ημέρες`;
-
-/** «Χωρίς ειδικότητα» (general appointments with no specialty): selectable, never compared. */
-export function isNoSpecialty(s: Pick<Specialty, 'name'>): boolean {
-	return fold(s.name).trim() === 'χωρισ ειδικοτητα';
-}
-/** The specialties that rankings, charts and «N από M ειδικότητες» count. */
-export function comparableSpecialties(data: Pick<AtlasData, 'specialties'>): Specialty[] {
-	return data.specialties.filter((s) => !isNoSpecialty(s));
-}
-
-// ---------- numbers ----------
-
-const intFmt = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
-const oneFmt = new Intl.NumberFormat('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const statFmt = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 1 });
-
-export function fmtInt(n: number): string {
-	return intFmt.format(n);
-}
-
-/** An empty numeric cell. An en dash, never used as punctuation inside a sentence. */
-export const EMPTY = '–';
-
-/** Providers per 100 000: one decimal, «–» for null. */
-export function fmtPer100k(n: number | null): string {
-	if (n == null) return EMPTY;
-	return oneFmt.format(n);
-}
-
-/** Decimal statistics in prose: at most one Greek decimal place. */
-export function fmtStat(n: number): string {
-	return statFmt.format(n);
-}
-
-/** Kilometres with one decimal for < 100, whole above («152 χλμ», «12,4 χλμ»). */
-export function fmtKm(km: number | null): string {
-	if (km == null) return EMPTY;
-	return (km < 100 ? oneFmt.format(km) : intFmt.format(km)) + ' χλμ';
-}
-
-// ---------- dates (always relative to the scan, never to "today") ----------
-
-const DAY = 86_400_000;
-const WEEKDAYS = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
-const MONTHS = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'];
-
-/** Parse an ISO date (or date-time) as a UTC midnight; null when unparsable. */
-export function parseDay(iso: string | null | undefined): Date | null {
-	const m = iso?.match(/^(\d{4})-(\d{2})-(\d{2})/);
-	if (!m) return null;
-	const year = +m[1];
-	const month = +m[2] - 1;
-	const day = +m[3];
-	const date = new Date(Date.UTC(year, month, day));
-	return date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === day ? date : null;
-}
-
-/** «Δευ 29 Σεπ» */
-export function fmtDay(iso: string | null): string {
-	const d = parseDay(iso);
-	if (!d) return EMPTY;
-	return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-}
-
-/** «26 Σεπτεμβρίου 2026», for the notice. */
-export function fmtDateLong(iso: string): string {
-	const d = parseDay(iso);
-	if (!d) return iso;
-	return d.toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-}
-
-/** Whole days from the scan date to `iso`; null when either is missing. */
-export function daysFromScan(iso: string | null, scanAt: string): number | null {
-	const a = parseDay(scanAt);
-	const b = parseDay(iso);
-	if (!a || !b) return null;
-	return Math.round((b.getTime() - a.getTime()) / DAY);
-}
-
-/** «+3 ημ.», «την ημέρα της σάρωσης», «+2 εβδ.» */
-export function fmtOffset(days: number | null): string {
-	if (days == null) return '';
-	if (days === 0) return 'την ημέρα της σάρωσης';
-	if (days < 0) return `${days} ημ.`;
-	if (days < 14) return `+${days} ημ.`;
-	if (days < 60) return `+${Math.round(days / 7)} εβδ.`;
-	return `+${Math.round(days / 30)} μήν.`;
-}
-
-/** Compact mobile date copy, measured from the scan rather than from today. */
-export function fmtWaitCompact(iso: string | null, scanAt: string): string {
-	const days = daysFromScan(iso, scanAt);
-	if (days == null || days < 0) return 'Χωρίς ημερομηνία';
-	if (days === 0) return 'ίδια μέρα';
-	return `σε ${fmtInt(days)} ημ.`;
-}
+import {
+	SECTOR_SHORT, METRIC_LABEL, METRICS, titleCase, fold, OFFER_WINDOW_DAYS, WINDOW_TEXT,
+	isNoSpecialty, comparableSpecialties, fmtInt, EMPTY, fmtPer100k, fmtStat, fmtKm,
+	fmtDay, fmtDateLong, daysFromScan, fmtOffset, fmtWaitCompact, DAY, MONTHS
+} from '$lib/atlas/formatting';
+export {
+	SECTOR_SHORT, METRIC_LABEL, METRICS, titleCase, fold, OFFER_WINDOW_DAYS, WINDOW_TEXT,
+	isNoSpecialty, comparableSpecialties, fmtInt, EMPTY, fmtPer100k, fmtStat, fmtKm,
+	fmtDay, fmtDateLong, daysFromScan, fmtOffset, fmtWaitCompact, DAY, MONTHS
+} from '$lib/atlas/formatting';
 
 // ---------- keys ----------
 
@@ -180,15 +52,6 @@ export function parseKey(key: string): { prefectureId: number | null; specialtyI
 
 // ---------- geometry ----------
 
-export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-	const R = 6371;
-	const toRad = (x: number) => (x * Math.PI) / 180;
-	const dLat = toRad(lat2 - lat1);
-	const dLon = toRad(lon2 - lon1);
-	const a =
-		Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-	return 2 * R * Math.asin(Math.sqrt(a));
-}
 
 // ---------- sectors ----------
 
@@ -781,68 +644,7 @@ export function countClass(n: number | null): CountClass | null {
 	return 4;
 }
 
-/** Equirectangular projection centred on Greece: x grows east, y grows south (SVG). */
-const COS_LAT = Math.cos((38.5 * Math.PI) / 180);
-export function projectLonLat(lon: number, lat: number): [number, number] {
-	return [lon * COS_LAT, -lat];
-}
-
-export interface Ring {
-	/** Projected points. */
-	pts: [number, number][];
-	/** Shoelace area in projected units (absolute). */
-	area: number;
-}
-
-/** Project every ring of a Polygon / MultiPolygon; the first ring of each polygon is its outer ring. */
-export function projectRings(geometry: PrefectureBoundaries['features'][number]['geometry']): Ring[][] {
-	const polys = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-	return polys.map((poly) =>
-		poly.map((ring) => {
-			const pts = ring.map(([lon, lat]) => projectLonLat(lon, lat));
-			let a = 0;
-			for (let i = 0; i < pts.length; i++) {
-				const [x1, y1] = pts[i];
-				const [x2, y2] = pts[(i + 1) % pts.length];
-				a += x1 * y2 - x2 * y1;
-			}
-			return { pts, area: Math.abs(a) / 2 };
-		})
-	);
-}
-
-export interface Box {
-	x0: number;
-	y0: number;
-	x1: number;
-	y1: number;
-}
-
-export function boxOf(points: readonly [number, number][], init?: Box): Box {
-	const b: Box = init ? { ...init } : { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-	for (const [x, y] of points) {
-		if (x < b.x0) b.x0 = x;
-		if (y < b.y0) b.y0 = y;
-		if (x > b.x1) b.x1 = x;
-		if (y > b.y1) b.y1 = y;
-	}
-	return b;
-}
-
-/** SVG path data for a set of rings (M … Z per ring), with `digits` decimals. */
-export function ringsPath(polys: Ring[][], digits = 2): string {
-	const f = (n: number) => n.toFixed(digits);
-	let d = '';
-	for (const poly of polys) {
-		for (const ring of poly) {
-			if (ring.pts.length === 0) continue;
-			d += `M${f(ring.pts[0][0])},${f(ring.pts[0][1])}`;
-			for (let i = 1; i < ring.pts.length; i++) d += `L${f(ring.pts[i][0])},${f(ring.pts[i][1])}`;
-			d += 'Z';
-		}
-	}
-	return d;
-}
+export { projectLonLat, projectRings, boxOf, ringsPath, type Ring, type Box } from '$lib/atlas/geo';
 
 /** Why a Ministry pin is wrong, in words. */
 export const PIN_REASON_TEXT: Record<PinReason, string> = {
@@ -870,18 +672,6 @@ export function fmtDayShort(iso: string | null): string {
 	const d = parseDay(iso);
 	if (!d) return EMPTY;
 	return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-}
-
-export type CsvValue = string | number | null | undefined;
-
-/** RFC 4180 CSV with a UTF-8 BOM so Excel opens Greek correctly; numbers use a dot. */
-export function toCsv(rows: readonly (readonly CsvValue[])[]): string {
-	const cell = (v: CsvValue) => {
-		if (v == null) return '';
-		const s = typeof v === 'number' ? String(v) : v;
-		return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-	};
-	return '﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
 const PIN_STATUS_ORDER: Record<PinIssue['status'], number> = { open: 0, unverified: 1, fixed: 2 };

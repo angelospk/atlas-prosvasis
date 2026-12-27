@@ -192,8 +192,10 @@ export interface HistoryDays {
 }
 
 /** Per provider and scan: [specialtyId, firstFreeDate?] for each specialty it was listed for
- *  (bookable) in that scan. Private providers keep their anonymous public ids. This lives in
- *  the separate lazy file static/history.json, only for a frozen-scan link. */
+ *  (bookable) in that scan. The frozen history file contains public units only. Private and
+ *  EOPYY provider observations are omitted because stable anonymous ids can still be linked
+ *  across scans. This lives in the separate lazy file static/history.json, only for a frozen
+ *  scan link. */
 export type ProviderHistoryEntry = [specialtyId: number] | [specialtyId: number, firstDate: string];
 export interface HistoryProviders {
 	asOf: string;

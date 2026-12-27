@@ -4,6 +4,7 @@
 
 import type { AtlasReport, CoverageCell, Provider, Sector } from './types';
 import { SECTORS } from './types';
+import { toCsv } from './csv';
 import {
 	daysFromScan,
 	offeredIds,
@@ -11,9 +12,8 @@ import {
 	providerDate,
 	providerName,
 	registeredIds,
-	toCsv,
 	waitStats
-} from '../../routes/components/format';
+} from './dataset-helpers';
 
 export const DATA_BASE = '/data/v1';
 

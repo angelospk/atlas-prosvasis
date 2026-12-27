@@ -11,7 +11,8 @@ import type {
 	SectorCounts
 } from './types';
 import { SECTORS } from './types';
-import { haversineKm, parseDay } from '../../routes/components/format';
+import { haversineKm } from './geo';
+import { parseDay } from './dates';
 
 const DAY = 86_400_000;
 const ALL_SECTORS = SECTORS;

@@ -1,10 +1,10 @@
 # Atlas components
 
 Presentational Svelte 5 components for the «Άτλας πρόσβασης» page. Everything renders from
-props; nothing fetches or reads a store. Types come from `src/lib/atlas/types.ts` (unchanged).
-`../+page.svelte` assembles them with local `$state` over the data from `+page.server.ts`.
+props; nothing fetches or reads a store. Types come from `src/lib/atlas/types.ts`.
+`../+page.svelte` assembles them with local `$state` over the data from `../+page.ts`.
 `atlas.test.ts` covers the helpers and a server render of every component
-(`npx vitest run src/routes/atlas`).
+(`bun run test`). The checked-in JSON files are checked with `bun run validate-data`.
 
 ## Brief 3: simple by default, depth one tap away
 
@@ -25,8 +25,6 @@ assembler uses:
 6. `<details>` «Περισσότερα εργαλεία», collapsed: **CoverageMatrix** (with «Μεγάλη προβολή»),
    **SpecialtyCoverageBars**, **CoverageRanking**, **ScanChangeChart**.
 7. **MethodologyBlock**.
-
-Not mounted any more: `ExplorerControls`, `EvidencePanel`, `PinErrorTracker` (files kept).
 
 **What `Selection` means now.** `prefectureId` and `specialtyId` are independent pickers,
 both nullable. The SelectionBar sets `mode` itself: a specialty with no prefecture → `specialty`
@@ -68,7 +66,7 @@ first; nulls always last.
 **Combobox** `{ id, label, options: ComboOption[], value, onPick, placeholder?, compact? }`.
 Internal piece: the searchable picker (input + listbox, accent-insensitive, ArrowUp/Down, Enter,
 Escape; blur closes after a tick so a click can land). `ComboOption` is `{ id: number | null,
-label, sub, search }`; `id: null` is the «all» entry. Used by SelectionBar and ExplorerControls.
+label, sub, search }`; `id: null` is the «all» entry. Used by SelectionBar.
 
 **AtlasNav** `{ data, selection, onChange, onReset, updating?, activeSection, onNavigate }`.
 The navy bar: **AtlasMark** (no site title), SelectionBar, the four section links, the
@@ -189,11 +187,3 @@ version. Place it last.
 
 **SnapshotNotice** `{ scan, populationYear, distanceFlagKm }`. One line + folded caveats. Optional
 in the new order (the lede and the methodology cover it); still renders.
-
-## Kept but not mounted
-
-**ExplorerControls** `{ data, selection, onChange, compare?, onCompare? }`: tabs, the two
-Comboboxes, sector chips. **EvidencePanel** `{ data, key, sectors, onClose }`: the providers
-behind a cell as a fixed side panel / bottom sheet (replaced by the list's inline rows).
-**PinErrorTracker** `{ report }`: the pin-error ledger and the link to `/atlas/pin-errors.csv`;
-the CSV report stays elsewhere, the tracker is off the page.
