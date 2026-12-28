@@ -3,6 +3,7 @@ import { SECTORS } from './types';
 
 const sectors = new Set<string>(SECTORS);
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+const publicSectors = new Set(['esy', 'pfy']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -57,9 +58,34 @@ export function atlasValidationErrors(value: unknown): string[] {
 		for (const [index, provider] of value.providers.entries()) {
 			if (!isRecord(provider) || typeof provider.id !== 'string' || !sectors.has(String(provider.sector))) {
 				errors.push(`atlas.providers[${index}] has invalid id or sector`);
+				continue;
+			}
+			// Private and EOPYY records are used only for aggregate counts and distances.
+			// Their stable anonymous id and city-centre position are not a public identity.
+			// Names and addresses would be a direct leak, so reject them at the data boundary.
+			if ((provider.sector === 'private' || provider.sector === 'eopyy') && (provider.name !== '' || provider.address !== '')) {
+				errors.push(`atlas.providers[${index}] exposes a private or EOPYY name/address`);
 			}
 		}
 	}
+
+	const checkPublicChangeItems = (items: unknown, path: string) => {
+		if (!Array.isArray(items)) return;
+		for (const [index, item] of items.entries()) {
+			if (isRecord(item) && typeof item.sector === 'string' && !publicSectors.has(item.sector)) {
+				errors.push(`${path}[${index}] exposes a private or EOPYY change`);
+			}
+		}
+	};
+	if (Array.isArray(value.history)) {
+		for (const [index, delta] of value.history.entries()) {
+			if (isRecord(delta)) {
+				checkPublicChangeItems(delta.addedItems, `atlas.history[${index}].addedItems`);
+				checkPublicChangeItems(delta.removedItems, `atlas.history[${index}].removedItems`);
+			}
+		}
+	}
+	checkPublicChangeItems(value.pinIssues, 'atlas.pinIssues');
 
 	if (Array.isArray(value.cells)) {
 		for (const [index, cell] of value.cells.entries()) {
@@ -77,7 +103,7 @@ export function atlasValidationErrors(value: unknown): string[] {
 }
 
 /** Validate the separately loaded frozen-scan file. */
-export function historyValidationErrors(value: unknown, providerIds?: ReadonlySet<string>): string[] {
+export function historyValidationErrors(value: unknown, providerIds?: ReadonlySet<string>, publicProviderIds?: ReadonlySet<string>): string[] {
 	const errors: string[] = [];
 	if (!isRecord(value)) return ['history must be an object'];
 	if (typeof value.asOf !== 'string' || !isoDate.test(value.asOf)) errors.push('history.asOf must be an ISO date');
@@ -96,6 +122,7 @@ export function historyValidationErrors(value: unknown, providerIds?: ReadonlySe
 			}
 			for (const [providerId, entries] of Object.entries(observations)) {
 				if (providerIds && !providerIds.has(providerId)) errors.push(`history.providers.${scan}.${providerId} is not in atlas.providers`);
+				if (publicProviderIds && !publicProviderIds.has(providerId)) errors.push(`history.providers.${scan}.${providerId} is not a public provider`);
 				if (!Array.isArray(entries)) {
 					errors.push(`history.providers.${scan}.${providerId} must be an array`);
 					continue;

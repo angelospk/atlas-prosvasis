@@ -9,9 +9,10 @@ const files = [
 let failed = false;
 for (const [file, validate] of files) {
 	const value = JSON.parse(await readFile(file, 'utf8')) as unknown;
-	const atlas = file === 'static/history.json' ? JSON.parse(await readFile('static/atlas.json', 'utf8')) as { providers?: { id?: unknown }[] } : null;
+	const atlas = file === 'static/history.json' ? JSON.parse(await readFile('static/atlas.json', 'utf8')) as { providers?: { id?: unknown; sector?: unknown }[] } : null;
 	const providerIds = atlas?.providers ? new Set(atlas.providers.flatMap((provider) => typeof provider.id === 'string' ? [provider.id] : [])) : undefined;
-	const errors = validate(value, providerIds);
+	const publicProviderIds = atlas?.providers ? new Set(atlas.providers.flatMap((provider) => typeof provider.id === 'string' && (provider.sector === 'esy' || provider.sector === 'pfy') ? [provider.id] : [])) : undefined;
+	const errors = validate(value, providerIds, publicProviderIds);
 	if (errors.length) {
 		failed = true;
 		console.error(`${file}: ${errors.length} error(s)`);

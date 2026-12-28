@@ -93,13 +93,30 @@ describe('static data contracts', () => {
 		const atlas = JSON.parse(readFileSync(new URL('../../../static/atlas.json', import.meta.url), 'utf8')) as unknown;
 		const history = JSON.parse(readFileSync(new URL('../../../static/history.json', import.meta.url), 'utf8')) as unknown;
 		expect(atlasValidationErrors(atlas)).toEqual([]);
-		expect(historyValidationErrors(history)).toEqual([]);
+		const providers = (atlas as AtlasReport).providers;
+		expect(historyValidationErrors(history, new Set(providers.map((p) => p.id)), new Set(providers.filter((p) => p.sector === 'esy' || p.sector === 'pfy').map((p) => p.id)))).toEqual([]);
 	});
 
 	it('reports a broken provider contract with a useful path', () => {
 		const errors = atlasValidationErrors({ providers: [{ id: 1, sector: 'unknown' }] });
 		expect(errors).toContain('atlas.scan is missing');
 		expect(errors).toContain('atlas.providers[0] has invalid id or sector');
+	});
+
+	it('rejects private identity fields and private historical records', () => {
+		const errors = atlasValidationErrors({
+			providers: [{ id: 'p1', sector: 'private', name: 'Ιατρός', address: 'Οδός 1' }],
+			history: [{ addedItems: [{ sector: 'eopyy' }] }],
+			pinIssues: [{ sector: 'private' }]
+		});
+		expect(errors).toContain('atlas.providers[0] exposes a private or EOPYY name/address');
+		expect(errors).toContain('atlas.history[0].addedItems[0] exposes a private or EOPYY change');
+		expect(errors).toContain('atlas.pinIssues[0] exposes a private or EOPYY change');
+	});
+
+	it('rejects private providers from frozen history', () => {
+		const errors = historyValidationErrors({ asOf: '2026-10-21', windowDays: 28, scans: ['2026-10-21'], failed: [], providers: { '2026-10-21': { 'p1': [[20]] } } }, new Set(['p1']), new Set());
+		expect(errors).toContain('history.providers.2026-10-21.p1 is not a public provider');
 	});
 });
 
